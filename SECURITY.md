@@ -17,8 +17,8 @@ the latest two minor releases will receive fixes for at least 90 days.
 
 **Do not open a public issue.** Use GitHub's private vulnerability reporting:
 
-1. Go to the repository's **Security** tab.
-2. Choose **Report a vulnerability**.
+1. [Report a vulnerability privately](https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/security/advisories/new).
+2. Select the affected release and component.
 3. Include the affected version, a reproduction, the impact, and any suggested
    mitigation.
 

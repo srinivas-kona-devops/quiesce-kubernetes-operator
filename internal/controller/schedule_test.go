@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
@@ -109,4 +110,26 @@ func TestNextRunAfterSupportsDescriptors(t *testing.T) {
 	if !next.After(after) {
 		t.Fatalf("next %s is not after %s", next, after)
 	}
+}
+
+// FuzzDailySchedule checks daily UTC schedules against calendar arithmetic.
+func FuzzDailySchedule(f *testing.F) {
+	f.Add(uint8(0), uint8(0), uint32(0))
+	f.Add(uint8(23), uint8(59), uint32(86340))
+	f.Fuzz(func(t *testing.T, hour, minute uint8, seconds uint32) {
+		h, m := int(hour%24), int(minute%60)
+		after := time.Unix(int64(seconds), 0).UTC()
+		want := time.Date(after.Year(), after.Month(), after.Day(), h, m, 0, 0, time.UTC)
+		if !want.After(after) {
+			want = want.AddDate(0, 0, 1)
+		}
+		got, err := nextRunAfter(v1alpha1.ScheduleSpec{
+			Cron:     fmt.Sprintf("%d %d * * *", m, h),
+			TimeZone: "UTC",
+			Duration: metav1.Duration{Duration: time.Hour},
+		}, after)
+		if err != nil || !got.Equal(want) {
+			t.Fatalf("next occurrence after %v = %v, %v; want %v", after, got, err, want)
+		}
+	})
 }

@@ -9,12 +9,14 @@ on:
 
 permissions:
   contents: read
-  security-events: write
-  id-token: write
-  actions: read
 
 jobs:
   analysis:
+    permissions:
+      contents: read
+      security-events: write
+      id-token: write
+      actions: read
     name: Scorecard analysis
     runs-on: ubuntu-latest
     steps:

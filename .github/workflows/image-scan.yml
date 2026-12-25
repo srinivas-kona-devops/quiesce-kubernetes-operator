@@ -1,0 +1,48 @@
+name: Scan published images
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Image version or latest
+        default: latest
+        type: string
+  schedule:
+    - cron: "41 5 * * 2"
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: [.github/workflows/image-scan.yml]
+
+permissions: {}
+
+jobs:
+  scan:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+    steps:
+      - name: Install checksum-verified Trivy
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz -o trivy.tar.gz
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy.tar.gz' | sha256sum -c -
+          tar -xzf trivy.tar.gz trivy
+      - name: Scan public image for vulnerabilities
+        env:
+          VERSION: ${{ inputs.version || github.event.workflow_run.head_branch || 'latest' }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          tag="${VERSION#v}"
+          [[ "$tag" =~ ^(latest|[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?)$ ]]
+          image="ghcr.io/$GITHUB_REPOSITORY_OWNER/quiesce-kubernetes-operator:$tag"
+          echo "Scanning $image for linux/$ARCH"
+          ./trivy image --image-src remote --platform "linux/$ARCH" --scanners vuln \
+            --exit-code 1 --no-progress "$image"

@@ -31,6 +31,8 @@ jobs:
         run: go vet -tags=e2e ./test/e2e/...
       - name: Unit tests
         run: make test
+      - name: Check daily schedule arithmetic
+        run: go test ./internal/controller -run=^$ -fuzz=FuzzDailySchedule -fuzztime=10s -parallel=2
       - name: Build
         run: make build
 

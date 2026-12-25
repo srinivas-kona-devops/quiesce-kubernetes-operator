@@ -2,7 +2,7 @@
 
 # Build the manager for the target platform. Buildx supplies TARGETOS and
 # TARGETARCH so multi-arch builds do not need QEMU for compilation.
-FROM --platform=$BUILDPLATFORM golang:1.27 AS build
+FROM --platform=$BUILDPLATFORM golang:1.27@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a AS build
 ARG TARGETOS
 ARG TARGETARCH
 ARG VERSION=dev
@@ -23,7 +23,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
       -X github.com/srinivas-kona-devops/quiesce-kubernetes-operator/internal/version.BuildDate=${BUILD_DATE}" \
     -o /out/manager ./cmd
 
-FROM gcr.io/distroless/static:nonroot
+FROM gcr.io/distroless/static:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 WORKDIR /
 COPY --from=build /out/manager /manager
 USER 65532:65532
