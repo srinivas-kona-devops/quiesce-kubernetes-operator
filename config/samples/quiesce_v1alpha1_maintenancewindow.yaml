@@ -1,0 +1,20 @@
+# Drain two labeled worker nodes every Sunday at 02:00 Europe/Berlin.
+# Each node is held drained for 15 minutes so a node upgrade system can act.
+apiVersion: quiesce.dev/v1alpha1
+kind: MaintenanceWindow
+metadata:
+  name: sunday-workers
+spec:
+  schedule:
+    cron: "0 2 * * 0"
+    timeZone: Europe/Berlin
+    duration: 2h
+  nodeSelector:
+    matchLabels:
+      node-role.kubernetes.io/worker: ""
+  holdFor: 15m
+  historyLimit: 10
+  drain:
+    timeout: 15m
+    ignoreAllDaemonSets: true
+  onFailure: Uncordon

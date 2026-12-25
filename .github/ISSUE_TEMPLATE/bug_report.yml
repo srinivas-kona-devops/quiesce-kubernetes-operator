@@ -1,0 +1,88 @@
+name: Bug report
+description: Report a defect in the controller, CRDs, chart, or documentation.
+title: "[Bug]: "
+labels:
+  - bug
+  - triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please remove secrets,
+        kubeconfigs, and customer names from logs and YAML.
+
+        For security vulnerabilities, use the private process in SECURITY.md,
+        not this form.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: I searched existing issues and discussions for this problem.
+          required: true
+        - label: This is not a security vulnerability.
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: Quiesce version
+      description: Image tag, chart version, or `manager --version` output.
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: input
+    id: kubernetes
+    attributes:
+      label: Kubernetes version and distribution
+      placeholder: v1.34.1, kind / EKS / OpenShift / k3s
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the observed behavior and why it is wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction
+      description: Minimal MaintenanceWindow / MaintenanceRun YAML and steps.
+      render: yaml
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs, events, and status
+      description: >-
+        Controller logs, `kubectl describe mr`, node state, and relevant
+        events. Remove sensitive data.
+      render: text
+    validations:
+      required: false
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Impact
+      options:
+        - No capacity lost; cosmetic or documentation
+        - A node stayed cordoned longer than expected
+        - A run failed but cleanup worked
+        - A node is stranded / manual intervention required
+        - Possible data loss or cluster-wide impact
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: I am willing to submit a pull request for this issue.

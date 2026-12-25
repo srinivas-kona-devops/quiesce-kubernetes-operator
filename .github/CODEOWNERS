@@ -1,0 +1,9 @@
+# Default owners for everything in the repository.
+* @srinivas-kona-devops
+
+# Security-sensitive paths.
+/SECURITY.md @srinivas-kona-devops
+/.github/workflows/ @srinivas-kona-devops
+/config/rbac/ @srinivas-kona-devops
+/charts/quiesce/templates/clusterrole.yaml @srinivas-kona-devops
+/charts/quiesce/templates/clusterrolebinding.yaml @srinivas-kona-devops

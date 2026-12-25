@@ -1,0 +1,318 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.23.0
+  name: maintenanceruns.quiesce.dev
+spec:
+  group: quiesce.dev
+  names:
+    categories:
+    - quiesce
+    - maintenance
+    kind: MaintenanceRun
+    listKind: MaintenanceRunList
+    plural: maintenanceruns
+    shortNames:
+    - mr
+    singular: maintenancerun
+  scope: Cluster
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .spec.windowName
+      name: Window
+      type: string
+    - jsonPath: .status.phase
+      name: Phase
+      type: string
+    - jsonPath: .spec.nodes
+      name: Nodes
+      priority: 1
+      type: integer
+    - jsonPath: .status.startTime
+      name: Started
+      type: date
+    - jsonPath: .status.completionTime
+      name: Completed
+      type: date
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: |-
+          MaintenanceRun is a single, bounded maintenance operation. It cordons each
+          node, drains it through the Eviction API (honoring PodDisruptionBudgets),
+          holds it drained for the configured period, and releases it.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: |-
+              MaintenanceRunSpec defines one bounded maintenance operation over a set of
+              nodes. Runs are normally created by a MaintenanceWindow, but can also be
+              created directly for a one-off operation.
+            properties:
+              drain:
+                description: Drain configures how pods are evicted from each node.
+                properties:
+                  deleteEmptyDirData:
+                    default: false
+                    description: |-
+                      DeleteEmptyDirData allows eviction of pods that use emptyDir volumes.
+                      Disabled by default because their data is lost.
+                    type: boolean
+                  disableEviction:
+                    default: false
+                    description: |-
+                      DisableEviction deletes pods directly instead of using the Eviction API,
+                      bypassing PodDisruptionBudgets. This is strongly discouraged and exists
+                      only for clusters whose control plane does not serve the eviction API.
+                    type: boolean
+                  force:
+                    default: false
+                    description: |-
+                      Force allows eviction of pods that are not managed by a controller.
+                      Disabled by default because deleting a bare pod destroys it permanently.
+                    type: boolean
+                  gracePeriodSeconds:
+                    description: |-
+                      GracePeriodSeconds overrides the pod's termination grace period during
+                      eviction. When unset, each pod's own terminationGracePeriodSeconds is
+                      honored.
+                    format: int64
+                    minimum: 0
+                    type: integer
+                  ignoreAllDaemonSets:
+                    default: true
+                    description: |-
+                      IgnoreAllDaemonSets ignores DaemonSet-managed pods. DaemonSet pods cannot
+                      be evicted, so this should normally remain enabled.
+                    type: boolean
+                  timeout:
+                    default: 10m
+                    description: |-
+                      Timeout bounds a single node drain. A timeout fails the run; the node is
+                      released according to onFailure.
+                    type: string
+                type: object
+              dryRun:
+                default: false
+                description: DryRun resolves nodes and reports the plan without modifying
+                  anything.
+                type: boolean
+              holdFor:
+                default: 10m
+                description: HoldFor is how long each node stays drained before it
+                  is released.
+                type: string
+              nodes:
+                description: |-
+                  Nodes is the ordered list of node names to maintain. Nodes are processed
+                  one at a time, in this order.
+                items:
+                  type: string
+                minItems: 1
+                type: array
+              onFailure:
+                default: Uncordon
+                description: |-
+                  OnFailure controls whether a node cordoned by this run is uncordoned
+                  when the run fails.
+                enum:
+                - Uncordon
+                - LeaveCordoned
+                type: string
+              timeout:
+                default: 1h
+                description: |-
+                  Timeout bounds the entire run, including all nodes and holds. When it
+                  expires, nodes still waiting are skipped. A node interrupted mid-cordon
+                  or mid-drain fails the run with reason DeadlineExceeded and is released
+                  according to onFailure. If every processed node had already drained, the
+                  run succeeds with reason WindowExpired and releases them at the deadline.
+                type: string
+              windowName:
+                description: |-
+                  WindowName is the MaintenanceWindow that created this run. It is empty
+                  for standalone runs.
+                type: string
+            required:
+            - nodes
+            type: object
+            x-kubernetes-validations:
+            - message: holdFor must not be negative
+              rule: '!has(self.holdFor) || duration(self.holdFor) >= duration(''0s'')'
+            - message: timeout must be greater than zero
+              rule: '!has(self.timeout) || duration(self.timeout) > duration(''0s'')'
+            - message: drain.timeout must be greater than zero
+              rule: '!has(self.drain) || !has(self.drain.timeout) || duration(self.drain.timeout)
+                > duration(''0s'')'
+          status:
+            description: MaintenanceRunStatus reports execution progress and per-node
+              state.
+            properties:
+              completionTime:
+                description: CompletionTime is when the run reached a terminal phase.
+                format: date-time
+                type: string
+              conditions:
+                description: Conditions represent the latest observations of the run.
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        observedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: |-
+                        reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                        Producers of specific condition types may define expected values and meanings for this field,
+                        and whether the values are considered a guaranteed API.
+                        The value should be a CamelCase string.
+                        This field may not be empty.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              nodes:
+                description: Nodes is the per-node execution record, in the order
+                  supplied in spec.
+                items:
+                  description: MaintenanceNodeStatus is the observed state of one
+                    node in a run.
+                  properties:
+                    alreadyCordoned:
+                      description: |-
+                        AlreadyCordoned records that the node was already unschedulable before
+                        Quiesce touched it. Such nodes are never uncordoned automatically.
+                      type: boolean
+                    cordonedAt:
+                      description: CordonedAt is when Quiesce observed or applied
+                        the cordon.
+                      format: date-time
+                      type: string
+                    drainedAt:
+                      description: DrainedAt is when the drain completed.
+                      format: date-time
+                      type: string
+                    holdUntil:
+                      description: |-
+                        HoldUntil is when the post-drain hold expires and the node may be
+                        released.
+                      format: date-time
+                      type: string
+                    message:
+                      description: Message provides human-readable detail about the
+                        current phase.
+                      type: string
+                    name:
+                      description: Name is the node name.
+                      type: string
+                    phase:
+                      description: Phase is the node's current lifecycle stage.
+                      enum:
+                      - Pending
+                      - Cordoning
+                      - Cordoned
+                      - Drained
+                      - Complete
+                      - Skipped
+                      - Failed
+                      type: string
+                    releasedAt:
+                      description: ReleasedAt is when the node was uncordoned or deliberately
+                        left cordoned.
+                      format: date-time
+                      type: string
+                  required:
+                  - name
+                  - phase
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - name
+                x-kubernetes-list-type: map
+              observedGeneration:
+                description: ObservedGeneration is the last generation reconciled
+                  by the controller.
+                format: int64
+                type: integer
+              phase:
+                description: Phase is the run's current lifecycle stage.
+                enum:
+                - Pending
+                - Draining
+                - Holding
+                - Succeeded
+                - Failed
+                type: string
+              startTime:
+                description: StartTime is when the controller began executing the
+                  run.
+                format: date-time
+                type: string
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

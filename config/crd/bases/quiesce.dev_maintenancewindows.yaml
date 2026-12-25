@@ -1,0 +1,351 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.23.0
+  name: maintenancewindows.quiesce.dev
+spec:
+  group: quiesce.dev
+  names:
+    categories:
+    - quiesce
+    - maintenance
+    kind: MaintenanceWindow
+    listKind: MaintenanceWindowList
+    plural: maintenancewindows
+    shortNames:
+    - mw
+    singular: maintenancewindow
+  scope: Cluster
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .spec.schedule.cron
+      name: Schedule
+      type: string
+    - jsonPath: .spec.schedule.timeZone
+      name: Timezone
+      type: string
+    - jsonPath: .status.phase
+      name: Phase
+      type: string
+    - jsonPath: .status.nextRunTime
+      name: Next Run
+      type: date
+    - jsonPath: .status.activeRun
+      name: Active Run
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: |-
+          MaintenanceWindow is a recurring, declarative node maintenance schedule.
+          It creates MaintenanceRun objects; the runs perform the actual drain and
+          hold workflow.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: |-
+              MaintenanceWindowSpec defines a recurring, auditable node maintenance
+              schedule.
+            properties:
+              drain:
+                description: Drain configures pod eviction for every node in the window.
+                properties:
+                  deleteEmptyDirData:
+                    default: false
+                    description: |-
+                      DeleteEmptyDirData allows eviction of pods that use emptyDir volumes.
+                      Disabled by default because their data is lost.
+                    type: boolean
+                  disableEviction:
+                    default: false
+                    description: |-
+                      DisableEviction deletes pods directly instead of using the Eviction API,
+                      bypassing PodDisruptionBudgets. This is strongly discouraged and exists
+                      only for clusters whose control plane does not serve the eviction API.
+                    type: boolean
+                  force:
+                    default: false
+                    description: |-
+                      Force allows eviction of pods that are not managed by a controller.
+                      Disabled by default because deleting a bare pod destroys it permanently.
+                    type: boolean
+                  gracePeriodSeconds:
+                    description: |-
+                      GracePeriodSeconds overrides the pod's termination grace period during
+                      eviction. When unset, each pod's own terminationGracePeriodSeconds is
+                      honored.
+                    format: int64
+                    minimum: 0
+                    type: integer
+                  ignoreAllDaemonSets:
+                    default: true
+                    description: |-
+                      IgnoreAllDaemonSets ignores DaemonSet-managed pods. DaemonSet pods cannot
+                      be evicted, so this should normally remain enabled.
+                    type: boolean
+                  timeout:
+                    default: 10m
+                    description: |-
+                      Timeout bounds a single node drain. A timeout fails the run; the node is
+                      released according to onFailure.
+                    type: string
+                type: object
+              dryRun:
+                default: false
+                description: |-
+                  DryRun creates runs that resolve and report nodes without cordoning,
+                  draining, or uncordoning anything. Use it to validate a schedule before
+                  its first real window.
+                type: boolean
+              historyLimit:
+                default: 10
+                description: |-
+                  HistoryLimit is the number of completed runs to retain per window.
+                  Older runs are deleted after a new run is created.
+                format: int32
+                maximum: 100
+                minimum: 1
+                type: integer
+              holdFor:
+                default: 10m
+                description: |-
+                  HoldFor is how long each node stays drained after a successful drain
+                  before it is uncordoned. This gives an external maintenance system (for
+                  example a node rebooter or image upgrader) time to do its work while the
+                  node is safely empty. If the window closes first, the node is released at
+                  the window deadline.
+                type: string
+              nodeSelector:
+                description: |-
+                  NodeSelector selects the nodes to maintain. It is mutually exclusive
+                  with Nodes. An empty selector is rejected: selecting every node by
+                  accident is never the intended behavior.
+                properties:
+                  matchExpressions:
+                    description: matchExpressions is a list of label selector requirements.
+                      The requirements are ANDed.
+                    items:
+                      description: |-
+                        A label selector requirement is a selector that contains values, a key, and an operator that
+                        relates the key and values.
+                      properties:
+                        key:
+                          description: key is the label key that the selector applies
+                            to.
+                          type: string
+                        operator:
+                          description: |-
+                            operator represents a key's relationship to a set of values.
+                            Valid operators are In, NotIn, Exists and DoesNotExist.
+                          type: string
+                        values:
+                          description: |-
+                            values is an array of string values. If the operator is In or NotIn,
+                            the values array must be non-empty. If the operator is Exists or DoesNotExist,
+                            the values array must be empty. This array is replaced during a strategic
+                            merge patch.
+                          items:
+                            type: string
+                          type: array
+                          x-kubernetes-list-type: atomic
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
+                    x-kubernetes-list-type: atomic
+                  matchLabels:
+                    additionalProperties:
+                      type: string
+                    description: |-
+                      matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels
+                      map is equivalent to an element of matchExpressions, whose key field is "key", the
+                      operator is "In", and the values array contains only "value". The requirements are ANDed.
+                    type: object
+                type: object
+                x-kubernetes-map-type: atomic
+              nodes:
+                description: |-
+                  Nodes explicitly lists the nodes to maintain, in the order they should
+                  be drained. It is mutually exclusive with NodeSelector.
+                items:
+                  type: string
+                minItems: 1
+                type: array
+              onFailure:
+                default: Uncordon
+                description: |-
+                  OnFailure controls whether Quiesce uncordons a node that it cordoned
+                  when the run fails.
+                enum:
+                - Uncordon
+                - LeaveCordoned
+                type: string
+              schedule:
+                description: Schedule determines when runs start and how long a run
+                  may take.
+                properties:
+                  cron:
+                    description: |-
+                      Cron is a standard five-field cron expression evaluated in TimeZone,
+                      for example "0 2 * * 0" for 02:00 every Sunday. Descriptors such as
+                      "@weekly" and "@every 24h" are also accepted.
+                    maxLength: 128
+                    minLength: 1
+                    type: string
+                  duration:
+                    description: |-
+                      Duration is the length of the window. The run that a window creates is
+                      bounded by the time remaining in the window, so a late start gets a
+                      shorter run rather than overrunning the maintenance period.
+                    type: string
+                    x-kubernetes-validations:
+                    - message: duration must be greater than zero
+                      rule: duration(self) > duration('0s')
+                  timeZone:
+                    default: UTC
+                    description: TimeZone is an IANA time zone name, for example "Europe/Berlin".
+                    minLength: 1
+                    type: string
+                required:
+                - cron
+                - duration
+                type: object
+              suspend:
+                default: false
+                description: |-
+                  Suspend pauses new runs without deleting the window. A run that is
+                  already executing is allowed to finish.
+                type: boolean
+            required:
+            - schedule
+            type: object
+            x-kubernetes-validations:
+            - message: exactly one of nodeSelector or nodes must be set
+              rule: has(self.nodeSelector) != has(self.nodes)
+            - message: nodeSelector must contain at least one matchLabel or matchExpression;
+                an empty selector would select every node
+              rule: '!has(self.nodeSelector) || self.nodeSelector.matchLabels.size()
+                > 0 || self.nodeSelector.matchExpressions.size() > 0'
+            - message: holdFor must not be negative
+              rule: '!has(self.holdFor) || duration(self.holdFor) >= duration(''0s'')'
+            - message: drain.timeout must be greater than zero
+              rule: '!has(self.drain) || !has(self.drain.timeout) || duration(self.drain.timeout)
+                > duration(''0s'')'
+          status:
+            description: MaintenanceWindowStatus reports the observed scheduling state
+              of a window.
+            properties:
+              activeRun:
+                description: ActiveRun is the name of the run currently executing
+                  for this window.
+                type: string
+              conditions:
+                description: Conditions represent the latest observations of the window's
+                  state.
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        observedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: |-
+                        reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                        Producers of specific condition types may define expected values and meanings for this field,
+                        and whether the values are considered a guaranteed API.
+                        The value should be a CamelCase string.
+                        This field may not be empty.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              lastRunTime:
+                description: LastRunTime is the scheduled start time of the most recent
+                  run.
+                format: date-time
+                type: string
+              nextRunTime:
+                description: NextRunTime is when the next run is scheduled to start.
+                format: date-time
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the last generation reconciled
+                  by the controller.
+                format: int64
+                type: integer
+              phase:
+                description: Phase is a high-level summary of the window.
+                enum:
+                - Idle
+                - Active
+                - Suspended
+                type: string
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

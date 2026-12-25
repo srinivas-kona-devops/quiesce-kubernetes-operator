@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+- manager.yaml
+- metrics_service.yaml
+
+images:
+- name: controller
+  newName: ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator
+  newTag: latest

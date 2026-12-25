@@ -1,0 +1,68 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: manager-role
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - nodes
+  verbs:
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - ""
+  resources:
+  - pods
+  verbs:
+  - delete
+  - get
+  - list
+  - watch
+- apiGroups:
+  - ""
+  resources:
+  - pods/eviction
+  verbs:
+  - create
+- apiGroups:
+  - ""
+  - events.k8s.io
+  resources:
+  - events
+  verbs:
+  - create
+  - patch
+- apiGroups:
+  - quiesce.dev
+  resources:
+  - maintenanceruns
+  - maintenancewindows
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - quiesce.dev
+  resources:
+  - maintenanceruns/finalizers
+  - maintenancewindows/finalizers
+  verbs:
+  - update
+- apiGroups:
+  - quiesce.dev
+  resources:
+  - maintenanceruns/status
+  - maintenancewindows/status
+  verbs:
+  - get
+  - patch
+  - update

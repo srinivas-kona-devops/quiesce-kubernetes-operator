@@ -1,0 +1,54 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Nothing yet.
+
+## [0.1.0] - 2026-12-08
+
+The first alpha release. The API may change before `v1.0`; pin a version and
+read the release notes before upgrading.
+
+### Added
+
+- `MaintenanceWindow` and `MaintenanceRun` cluster-scoped CRDs in the
+  `quiesce.dev/v1alpha1` group.
+- Cron scheduling with IANA time zones, window durations, suspension, and
+  missed-occurrence handling.
+- Sequential cordon, drain, hold, and release state machine with a persisted
+  intent before every disruptive action.
+- Eviction-API draining that honors PodDisruptionBudgets, with opt-in overrides
+  for force deletion, emptyDir data, and direct eviction.
+- Per-node hold periods, whole-run deadlines, drain timeouts, and safe failure
+  handling (`Uncordon` or `LeaveCordoned`).
+- Protection for nodes that were already cordoned: they are drained but never
+  automatically uncordoned.
+- An advisory node lease annotation that prevents two Quiesce runs from
+  draining the same node.
+- Dry-run windows and runs.
+- Run history pruning and owner-reference garbage collection.
+- Finalizer cleanup that releases nodes when a run is deleted.
+- Prometheus metrics for runs, drains, durations, and next-run timestamps.
+- Kubernetes events and `Ready` / `Completed` conditions.
+- Helm chart, Kustomize overlays, samples, and a kind walkthrough.
+- Unit tests, envtest CRD validation tests, CI, CodeQL, and OpenSSF Scorecard.
+- Apache-2.0 license, governance, security policy, and CNCF gap analysis.
+
+### Known limitations
+
+- Nodes are maintained one at a time. There is no parallel mode yet.
+- No approval gate or notification integration; alerts must come from
+  Prometheus or GitOps.
+- CRD deletion bypasses finalizers, so uninstall requires a deliberate
+  node-release check.
+- The admission webhook is not included; CEL handles structural validation.
+- The project is not yet a CNCF project.
+
+[Unreleased]: https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/releases/tag/v0.1.0

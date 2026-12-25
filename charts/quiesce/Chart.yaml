@@ -1,0 +1,24 @@
+apiVersion: v2
+name: quiesce
+description: Declarative, PDB-aware maintenance windows for Kubernetes nodes
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.28.0-0"
+home: https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator
+icon: https://raw.githubusercontent.com/srinivas-kona-devops/quiesce-kubernetes-operator/main/docs/logo.svg
+sources:
+- https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator
+keywords:
+- kubernetes
+- operator
+- maintenance
+- drain
+- sre
+- poddisruptionbudget
+maintainers:
+- name: Srinivas Kona
+  url: https://github.com/srinivas-kona-devops
+annotations:
+  category: Scheduling
+  licenses: Apache-2.0
