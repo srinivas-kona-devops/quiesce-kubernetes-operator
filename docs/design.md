@@ -169,13 +169,12 @@ does not create a duplicate. `GenerateName` gives runs a human-readable prefix
 based on the window name.
 
 If two controller instances race (for example during a leader-election
-transition), both may try to create a run. The label lookup narrows the race,
-but Kubernetes does not enforce uniqueness on labels. The window status update
-uses optimistic concurrency, so one instance loses and retries; the retry finds
-the winner's run. In the worst case, a duplicate run is created, and the node
-lease prevents both runs from draining the same node concurrently. Duplicate
-runs are an accepted alpha limitation; a future version can use a
-deterministic run name.
+transition), both may try to create a run. Run names are **deterministic** —
+derived from the window UID and the scheduled occurrence timestamp as a
+63-character DNS label — so the API server itself rejects the second create
+with `AlreadyExists`. The losing controller fetches and returns the winning run;
+the label lookup remains as a fast path, and the node lease is a second line of
+defense against overlapping drains.
 
 ### Time zones and daylight saving time
 

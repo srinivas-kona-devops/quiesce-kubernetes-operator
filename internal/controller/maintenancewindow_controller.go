@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"sort"
 	"strconv"
-	"strings"
 	"time"
 
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/equality"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -223,9 +223,10 @@ func (r *MaintenanceWindowReconciler) ensureRun(
 		return existing, nil
 	}
 
+	name := runName(window, scheduledAt)
 	run := &v1alpha1.MaintenanceRun{
 		ObjectMeta: metav1.ObjectMeta{
-			GenerateName: runGenerateName(window.Name),
+			Name: name,
 			Labels: map[string]string{
 				v1alpha1.LabelWindowUID:   string(window.UID),
 				v1alpha1.LabelScheduledAt: strconv.FormatInt(scheduledAt.Unix(), 10),
@@ -245,6 +246,14 @@ func (r *MaintenanceWindowReconciler) ensureRun(
 		return nil, fmt.Errorf("set owner reference on run: %w", err)
 	}
 	if err := r.Create(ctx, run); err != nil {
+		// Another controller instance may have created the same deterministic
+		// name concurrently; return the winner instead of failing the reconcile.
+		if apierrors.IsAlreadyExists(err) {
+			existing := &v1alpha1.MaintenanceRun{}
+			if getErr := r.Get(ctx, client.ObjectKey{Name: name}, existing); getErr == nil {
+				return existing, nil
+			}
+		}
 		return nil, fmt.Errorf("create maintenance run for window %q: %w", window.Name, err)
 	}
 	r.eventf(window, corev1.EventTypeNormal, "RunCreated", "Schedule",
@@ -401,15 +410,6 @@ func activeRun(runs []v1alpha1.MaintenanceRun) *v1alpha1.MaintenanceRun {
 		}
 	}
 	return nil
-}
-
-func runGenerateName(windowName string) string {
-	const maxBase = 235
-	base := strings.TrimRight(windowName, "-")
-	if len(base) > maxBase {
-		base = strings.TrimRight(base[:maxBase], "-")
-	}
-	return base + "-"
 }
 
 func hasUnreleasedNode(run *v1alpha1.MaintenanceRun) bool {

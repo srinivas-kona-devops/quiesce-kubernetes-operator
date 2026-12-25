@@ -67,6 +67,9 @@ func TestWindowCreatesRunWhenDue(t *testing.T) {
 		t.Fatalf("expected 1 run, got %d", len(runs.Items))
 	}
 	run := runs.Items[0]
+	if want := runName(window, scheduled); run.Name != want {
+		t.Fatalf("run name = %q, want deterministic name %q", run.Name, want)
+	}
 	if len(run.Spec.Nodes) != 2 || run.Spec.Nodes[0] != "node-a" || run.Spec.Nodes[1] != "node-b" {
 		t.Fatalf("unexpected nodes: %#v", run.Spec.Nodes)
 	}
