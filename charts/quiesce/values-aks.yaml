@@ -1,0 +1,38 @@
+# Azure Kubernetes Service (AKS) deployment profile (100% open-source stack).
+#
+# Install with:
+#   helm upgrade --install quiesce oci://ghcr.io/srinivas-kona-devops/charts/quiesce \
+#     --version 0.1.0 --namespace quiesce-system --create-namespace \
+#     -f charts/quiesce/values-aks.yaml
+#
+# Quiesce uses in-cluster RBAC only: no managed identity or workload identity
+# bindings are needed. Use MaintenanceWindows over labeled node pools and pair
+# with an open-source patch/reboot agent during the hold period. Do not target
+# nodes hosting the Quiesce controller itself without a PodDisruptionBudget
+# (enabled by default) and a second replica.
+replicaCount: 2
+
+image:
+  repository: ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+leaderElection: true
+admissionPolicy:
+  enabled: true
+
+priorityClassName: system-cluster-critical
+
+topologySpreadConstraints:
+- maxSkew: 1
+  topologyKey: topology.kubernetes.io/zone
+  whenUnsatisfiable: ScheduleAnyway
+  labelSelector:
+    matchLabels:
+      app.kubernetes.io/name: quiesce
+      app.kubernetes.io/instance: quiesce
+
+# Enable only when the open-source kube-prometheus-stack is installed.
+metrics:
+  serviceMonitor:
+    enabled: false

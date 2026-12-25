@@ -1,0 +1,36 @@
+# Amazon EKS deployment profile (100% open-source stack; no paid add-ons).
+#
+# Install with:
+#   helm upgrade --install quiesce oci://ghcr.io/srinivas-kona-devops/charts/quiesce \
+#     --version 0.1.0 --namespace quiesce-system --create-namespace \
+#     -f charts/quiesce/values-eks.yaml
+#
+# Quiesce uses in-cluster RBAC only: no IRSA role or AWS IAM permissions are
+# needed to cordon, evict, and uncordon nodes. Pair with open-source Kured,
+# Cluster API, or your own OS patch pipeline during the hold period.
+replicaCount: 2
+
+image:
+  repository: ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+leaderElection: true
+admissionPolicy:
+  enabled: true
+
+priorityClassName: system-cluster-critical
+
+topologySpreadConstraints:
+- maxSkew: 1
+  topologyKey: topology.kubernetes.io/zone
+  whenUnsatisfiable: ScheduleAnyway
+  labelSelector:
+    matchLabels:
+      app.kubernetes.io/name: quiesce
+      app.kubernetes.io/instance: quiesce
+
+# Enable only when the open-source kube-prometheus-stack is installed.
+metrics:
+  serviceMonitor:
+    enabled: false

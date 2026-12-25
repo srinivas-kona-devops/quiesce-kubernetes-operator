@@ -11,9 +11,10 @@
   </p>
 </div>
 
-> **Status: alpha (`v0.1.0`).** The API may change before `v1`. No container image is
-> published yet — build from source using the quick start below. Quiesce is an
-> independent Apache-2.0 project and is **not** a CNCF project.
+> **Status: alpha (`v0.1.0`).** The API may change before `v1`. Quiesce is an
+> independent Apache-2.0 project and is **not** a CNCF project. All artifacts are
+> open source and hosted for free on public GHCR (see
+> [Deploying on EKS, GKE, and AKS](#deploying-on-eks-gke-and-aks)).
 
 Quiesce (pronounced *kwē-ES*) is a Kubernetes operator that turns planned node
 maintenance from a runbook of imperative `kubectl` commands into a **declarative,
@@ -211,6 +212,30 @@ EOF
 For a full local kind walkthrough — including a Deployment with a real
 PodDisruptionBudget — see [examples/README.md](examples/README.md).
 
+## Deploying on EKS, GKE, and AKS
+
+Everything needed for production deployment is **open source and free of cost**:
+
+| Artifact | Free public location |
+| --- | --- |
+| Multi-arch controller image | `ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator:0.1.0` |
+| OCI Helm chart | `oci://ghcr.io/srinivas-kona-devops/charts/quiesce` |
+| Platform value profiles | `charts/quiesce/values-{eks,gke,aks}.yaml` |
+
+Both artifacts are published by `.github/workflows/release.yml` on every `v*`
+tag. No paid registry, commercial operator, or cloud IAM role is needed.
+
+```bash
+helm upgrade --install quiesce oci://ghcr.io/srinivas-kona-devops/charts/quiesce \
+  --version 0.1.0 --namespace quiesce-system --create-namespace \
+  -f charts/quiesce/values-eks.yaml   # or values-gke.yaml / values-aks.yaml
+```
+
+Each profile enables leader election, 2 replicas, a PodDisruptionBudget, zone
+spread, and the `ValidatingAdmissionPolicy` bundle. Platform-specific notes,
+open-source observability (Prometheus + ServiceMonitor), and air-gapped mirroring
+are in [docs/platforms.md](docs/platforms.md).
+
 ## Safety model
 
 | Behavior | Default | Why |
@@ -276,6 +301,7 @@ design proposals live in [docs/proposals](docs/proposals).
 - [Design and invariants](docs/design.md)
 - [API reference](docs/api.md)
 - [Operations guide](docs/operations.md)
+- [EKS / GKE / AKS deployment guide](docs/platforms.md)
 - [FAQ](docs/faq.md)
 - [Roadmap](ROADMAP.md)
 - [CNCF landscape gap analysis](docs/cncf-gap-analysis.md) and

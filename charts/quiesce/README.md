@@ -3,6 +3,16 @@
 Installs the Quiesce controller: declarative, PDB-aware maintenance windows for
 Kubernetes nodes.
 
+Install from the free public OCI registry (published on each release tag):
+
+```bash
+helm upgrade --install quiesce oci://ghcr.io/srinivas-kona-devops/charts/quiesce \
+  --version 0.1.0 --namespace quiesce-system --create-namespace \
+  -f charts/quiesce/values-eks.yaml   # or values-gke.yaml / values-aks.yaml
+```
+
+Or from a local checkout:
+
 ```bash
 helm upgrade --install quiesce charts/quiesce \
   --namespace quiesce-system --create-namespace \
@@ -10,7 +20,10 @@ helm upgrade --install quiesce charts/quiesce \
   --set image.tag=0.1.0
 ```
 
-The chart requires Kubernetes 1.28+ and installs two cluster-scoped CRDs. Helm
+Platform profiles (`values-eks.yaml`, `values-gke.yaml`, `values-aks.yaml`) and
+the [EKS/GKE/AKS guide](../../docs/platforms.md) cover free open-source
+deployment on managed clouds. The chart requires Kubernetes 1.28+ (1.30+ for
+the admission policy bundle) and installs two cluster-scoped CRDs. Helm
 installs CRDs from `crds/` on install but does not upgrade them; apply the CRDs
 explicitly before upgrading the chart. See the
 [operations guide](../../docs/operations.md) for upgrades, monitoring, and a
@@ -35,6 +48,10 @@ safe uninstall procedure.
 | `serviceAccount.create` | `true` | Create a ServiceAccount. |
 | `serviceAccount.annotations` | `{}` | ServiceAccount annotations (for example IRSA). |
 | `rbac.create` | `true` | Create ClusterRole/Role and bindings. |
+| `admissionPolicy.enabled` | `true` | Install ValidatingAdmissionPolicy guardrails (Kubernetes 1.30+). |
+| `admissionPolicy.maxNodes` | `100` | Maximum nodes in `spec.nodes`. |
+| `admissionPolicy.maxWindowDuration` / `maxRunTimeout` | `24h` | Maximum window and run durations. |
+| `admissionPolicy.maxDrainTimeout` / `maxHoldFor` | `1h` / `2h` | Maximum per-drain timeout and hold. |
 | `podAnnotations` / `podLabels` | `{}` | Extra pod metadata. |
 | `podSecurityContext` | non-root, `RuntimeDefault` | Pod security context. |
 | `securityContext` | no capabilities, read-only root | Container security context. |
