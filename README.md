@@ -222,6 +222,8 @@ Everything needed for production deployment is **open source and free of cost**:
 | OCI Helm chart | `oci://ghcr.io/srinivas-kona-devops/charts/quiesce` |
 | Platform value profiles | `charts/quiesce/values-{eks,gke,aks}.yaml` |
 
+See [GHCR publishing, authentication and verification](docs/ghcr.md).
+
 Both artifacts are published by `.github/workflows/release.yml` on every `v*`
 tag. No paid registry, commercial operator, or cloud IAM role is needed.
 

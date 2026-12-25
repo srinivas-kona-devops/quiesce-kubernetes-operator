@@ -123,12 +123,11 @@ jobs:
 
   chart:
     name: Publish OCI Helm chart
-    needs: test
+    needs: image
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
-      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
@@ -137,7 +136,9 @@ jobs:
       - name: Lint chart
         run: helm lint charts/quiesce
       - name: Log in to GHCR
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GHCR_TOKEN" | helm registry login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
       - name: Package and push OCI chart
         env:
           TAG: ${{ github.ref_name }}
@@ -147,3 +148,9 @@ jobs:
           version="${TAG#v}"
           helm package charts/quiesce --version "${version}" --app-version "${version}" --destination dist
           helm push "dist/quiesce-${version}.tgz" "${OCI_REF}"
+
+  verify-ghcr:
+    needs: chart
+    uses: ./.github/workflows/verify-ghcr.yml
+    with:
+      version: ${{ github.ref_name }}
