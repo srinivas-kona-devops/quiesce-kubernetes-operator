@@ -1,0 +1,64 @@
+name: Feature request
+description: Propose a capability or a design change.
+title: "[Feature]: "
+labels:
+  - enhancement
+  - triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Start with the problem, not the API. Describe the maintenance workflow
+        you are trying to make safe, and what you do today.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: I searched existing issues and discussions for this idea.
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is hard, unsafe, or impossible today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: API sketch, behavior, defaults, and failure handling.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Existing tools, workarounds, or a smaller change.
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Scheduling
+        - Run state machine
+        - Drain and eviction
+        - API / CRDs
+        - Observability
+        - Packaging / Helm
+        - Documentation
+        - Integration with another project
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety
+      options:
+        - label: I have described what happens on failure, timeout, and controller restart.
+          required: true
+        - label: I am willing to help implement or test this.

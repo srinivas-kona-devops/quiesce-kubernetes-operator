@@ -1,0 +1,9 @@
+Quiesce
+Copyright 2026 The Quiesce Authors
+
+This product includes software developed at the Quiesce project
+(https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator).
+
+The Apache License 2.0 is reproduced in LICENSE. Third-party Go modules retain
+their own licenses; their notices are available from the module cache and the
+upstream repositories.

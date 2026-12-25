@@ -1,0 +1,81 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator
+  # Defaults to the chart appVersion when empty.
+  tag: ""
+  # Optional image digest (for example sha256:abc...). When set, it takes
+  # precedence over tag and the image is referenced by digest.
+  digest: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+leaderElection: true
+
+# Extra command-line flags for the manager.
+extraArgs:
+- --zap-log-level=info
+
+metrics:
+  bindAddress: ":8080"
+  service:
+    enabled: true
+    port: 8080
+    annotations: {}
+    type: ClusterIP
+  serviceMonitor:
+    enabled: false
+    interval: 30s
+    scrapeTimeout: 10s
+    labels: {}
+
+healthProbe:
+  bindAddress: ":8081"
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+rbac:
+  create: true
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+    - ALL
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []
+priorityClassName: ""
+
+podDisruptionBudget:
+  enabled: true
+  # Allow one controller replica to be evicted at a time. With replicaCount=1
+  # this permits maintenance of the controller's own node; set minAvailable
+  # instead if you prefer (only one of the two fields is rendered).
+  maxUnavailable: 1
+  minAvailable: ""

@@ -1,0 +1,15 @@
+# One-off, explicit-node maintenance. Useful for incident response or manual
+# canaries. Hold the node for 30 minutes and release it automatically.
+apiVersion: quiesce.dev/v1alpha1
+kind: MaintenanceRun
+metadata:
+  name: canary-worker-1
+spec:
+  nodes:
+  - worker-1
+  holdFor: 30m
+  timeout: 1h
+  drain:
+    timeout: 10m
+    ignoreAllDaemonSets: true
+  onFailure: Uncordon

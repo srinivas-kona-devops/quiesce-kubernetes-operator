@@ -1,0 +1,77 @@
+{{- if .Values.rbac.create }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "quiesce.fullname" . }}
+  labels:
+    {{- include "quiesce.labels" . | nindent 4 }}
+rules:
+- apiGroups:
+  - quiesce.dev
+  resources:
+  - maintenancewindows
+  - maintenanceruns
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - quiesce.dev
+  resources:
+  - maintenancewindows/status
+  - maintenanceruns/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - quiesce.dev
+  resources:
+  - maintenancewindows/finalizers
+  - maintenanceruns/finalizers
+  verbs:
+  - update
+- apiGroups:
+  - ""
+  resources:
+  - nodes
+  verbs:
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - ""
+  resources:
+  - pods
+  verbs:
+  - delete
+  - get
+  - list
+  - watch
+- apiGroups:
+  - ""
+  resources:
+  - pods/eviction
+  verbs:
+  - create
+- apiGroups:
+  - ""
+  resources:
+  - events
+  verbs:
+  - create
+  - patch
+- apiGroups:
+  - events.k8s.io
+  resources:
+  - events
+  verbs:
+  - create
+  - patch
+{{- end }}

@@ -1,0 +1,15 @@
+* text=auto eol=lf
+
+*.go text
+*.yaml text
+*.yml text
+*.md text
+*.sh text eol=lf
+Dockerfile text
+Makefile text
+
+# Generated files are reviewed as source by CI.
+api/v1alpha1/zz_generated.deepcopy.go linguist-generated=true
+config/crd/bases/*.yaml linguist-generated=true
+config/rbac/role.yaml linguist-generated=true
+charts/quiesce/crds/*.yaml linguist-generated=true

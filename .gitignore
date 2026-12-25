@@ -1,0 +1,40 @@
+# Binaries and build output
+/bin/
+/dist/
+*.test
+*.out
+cover.out
+coverage.*
+*.prof
+
+# Go workspace files (not committed in a single-module repository)
+/go.work
+/go.work.sum
+
+# Local envtest assets
+/testbin/
+/bin/k8s/
+
+# Editors and IDEs
+/.idea/
+/.vscode/
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Helm packages
+/charts/*/charts/
+/charts/*/*.tgz
+
+# Local configuration and secrets
+.env
+.env.*
+*.local.yaml
+kind-config.local.yaml
+
+# Separate checkouts kept alongside this working tree
+/freefall/
+/gate2026/

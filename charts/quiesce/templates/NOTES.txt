@@ -1,0 +1,16 @@
+Quiesce is installed in namespace {{ .Release.Namespace }}.
+
+Check that the controller is running:
+
+  kubectl -n {{ .Release.Namespace }} get deploy {{ include "quiesce.fullname" . }}
+
+Create a maintenance window:
+
+  kubectl apply -f https://raw.githubusercontent.com/srinivas-kona-devops/quiesce-kubernetes-operator/main/config/samples/quiesce_v1alpha1_maintenancewindow.yaml
+  kubectl get maintenancewindows
+  kubectl get maintenanceruns
+
+Metrics are exposed on port {{ .Values.metrics.service.port }} of the
+{{ include "quiesce.fullname" . }}-metrics Service.
+
+Documentation: https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/tree/main/docs
