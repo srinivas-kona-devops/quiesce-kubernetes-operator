@@ -1,0 +1,92 @@
+# Default admission guardrails for Quiesce resources.
+#
+# CEL validation in the CRDs checks structure; these policies enforce the
+# operational safety limits that protect cluster capacity:
+#   - the Eviction API (PDBs) cannot be bypassed silently;
+#   - force deletion / emptyDir deletion require an explicit break-glass label;
+#   - node counts and durations are bounded so a typo cannot hold a cluster.
+#
+# Cluster administrators can adjust or remove the bindings to match local
+# policy. Protect the `quiesce.dev/allow-unsafe-drain` label with RBAC or an
+# admission policy if you need it to act as a break-glass control.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: quiesce-window-policy.quiesce.dev
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups: ["quiesce.dev"]
+      apiVersions: ["v1alpha1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["maintenancewindows"]
+      scope: "Cluster"
+  validations:
+  - expression: "duration(object.spec.schedule.duration) <= duration('24h')"
+    message: "schedule.duration must not exceed 24h"
+  - expression: "!has(object.spec.nodes) || size(object.spec.nodes) <= 100"
+    message: "spec.nodes must not contain more than 100 nodes"
+  - expression: "!has(object.spec.holdFor) || duration(object.spec.holdFor) <= duration('2h')"
+    message: "spec.holdFor must not exceed 2h"
+  - expression: "!has(object.spec.drain) || !has(object.spec.drain.timeout) || duration(object.spec.drain.timeout) <= duration('1h')"
+    message: "spec.drain.timeout must not exceed 1h"
+  - expression: "!has(object.spec.drain) || !has(object.spec.drain.disableEviction) || !object.spec.drain.disableEviction"
+    message: "spec.drain.disableEviction bypasses PodDisruptionBudgets and is forbidden"
+  - expression: >-
+      !has(object.spec.drain) ||
+      (!has(object.spec.drain.force) || !object.spec.drain.force) &&
+      (!has(object.spec.drain.deleteEmptyDirData) || !object.spec.drain.deleteEmptyDirData) ||
+      (has(object.metadata.labels) && 'quiesce.dev/allow-unsafe-drain' in object.metadata.labels &&
+       object.metadata.labels['quiesce.dev/allow-unsafe-drain'] == 'true')
+    message: "force and deleteEmptyDirData require the quiesce.dev/allow-unsafe-drain=true label"
+  validationActions: ["Deny"]
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: quiesce-window-policy.quiesce.dev
+spec:
+  policyName: quiesce-window-policy.quiesce.dev
+  validationActions: ["Deny"]
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: quiesce-run-policy.quiesce.dev
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups: ["quiesce.dev"]
+      apiVersions: ["v1alpha1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["maintenanceruns"]
+      scope: "Cluster"
+  validations:
+  - expression: "!has(object.spec.timeout) || duration(object.spec.timeout) <= duration('24h')"
+    message: "spec.timeout must not exceed 24h"
+  - expression: "!has(object.spec.nodes) || size(object.spec.nodes) <= 100"
+    message: "spec.nodes must not contain more than 100 nodes"
+  - expression: "!has(object.spec.holdFor) || duration(object.spec.holdFor) <= duration('2h')"
+    message: "spec.holdFor must not exceed 2h"
+  - expression: "!has(object.spec.drain) || !has(object.spec.drain.timeout) || duration(object.spec.drain.timeout) <= duration('1h')"
+    message: "spec.drain.timeout must not exceed 1h"
+  - expression: "!has(object.spec.drain) || !has(object.spec.drain.disableEviction) || !object.spec.drain.disableEviction"
+    message: "spec.drain.disableEviction bypasses PodDisruptionBudgets and is forbidden"
+  - expression: >-
+      !has(object.spec.drain) ||
+      (!has(object.spec.drain.force) || !object.spec.drain.force) &&
+      (!has(object.spec.drain.deleteEmptyDirData) || !object.spec.drain.deleteEmptyDirData) ||
+      (has(object.metadata.labels) && 'quiesce.dev/allow-unsafe-drain' in object.metadata.labels &&
+       object.metadata.labels['quiesce.dev/allow-unsafe-drain'] == 'true')
+    message: "force and deleteEmptyDirData require the quiesce.dev/allow-unsafe-drain=true label"
+  validationActions: ["Deny"]
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: quiesce-run-policy.quiesce.dev
+spec:
+  policyName: quiesce-run-policy.quiesce.dev
+  validationActions: ["Deny"]

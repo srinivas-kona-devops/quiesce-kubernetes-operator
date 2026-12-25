@@ -1,0 +1,91 @@
+{{- if .Values.admissionPolicy.enabled }}
+{{- $ap := .Values.admissionPolicy }}
+{{- $unsafeDrain := "(has(object.metadata.labels) && 'quiesce.dev/allow-unsafe-drain' in object.metadata.labels && object.metadata.labels['quiesce.dev/allow-unsafe-drain'] == 'true')" }}
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: {{ include "quiesce.fullname" . }}-window-policy
+  labels:
+    {{- include "quiesce.labels" . | nindent 4 }}
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups: ["quiesce.dev"]
+      apiVersions: ["v1alpha1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["maintenancewindows"]
+      scope: "Cluster"
+  validations:
+  - expression: "duration(object.spec.schedule.duration) <= duration('{{ $ap.maxWindowDuration }}')"
+    message: "schedule.duration exceeds the configured limit"
+  - expression: "!has(object.spec.nodes) || size(object.spec.nodes) <= {{ $ap.maxNodes }}"
+    message: "spec.nodes exceeds the configured node limit"
+  - expression: "!has(object.spec.holdFor) || duration(object.spec.holdFor) <= duration('{{ $ap.maxHoldFor }}')"
+    message: "spec.holdFor exceeds the configured limit"
+  - expression: "!has(object.spec.drain) || !has(object.spec.drain.timeout) || duration(object.spec.drain.timeout) <= duration('{{ $ap.maxDrainTimeout }}')"
+    message: "spec.drain.timeout exceeds the configured limit"
+  - expression: "!has(object.spec.drain) || !has(object.spec.drain.disableEviction) || !object.spec.drain.disableEviction"
+    message: "spec.drain.disableEviction bypasses PodDisruptionBudgets and is forbidden"
+  - expression: >-
+      !has(object.spec.drain) ||
+      (!has(object.spec.drain.force) || !object.spec.drain.force) &&
+      (!has(object.spec.drain.deleteEmptyDirData) || !object.spec.drain.deleteEmptyDirData) ||
+      {{ $unsafeDrain }}
+    message: "force and deleteEmptyDirData require the quiesce.dev/allow-unsafe-drain=true label"
+  validationActions: ["Deny"]
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: {{ include "quiesce.fullname" . }}-window-policy
+  labels:
+    {{- include "quiesce.labels" . | nindent 4 }}
+spec:
+  policyName: {{ include "quiesce.fullname" . }}-window-policy
+  validationActions: ["Deny"]
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: {{ include "quiesce.fullname" . }}-run-policy
+  labels:
+    {{- include "quiesce.labels" . | nindent 4 }}
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups: ["quiesce.dev"]
+      apiVersions: ["v1alpha1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["maintenanceruns"]
+      scope: "Cluster"
+  validations:
+  - expression: "!has(object.spec.timeout) || duration(object.spec.timeout) <= duration('{{ $ap.maxRunTimeout }}')"
+    message: "spec.timeout exceeds the configured limit"
+  - expression: "!has(object.spec.nodes) || size(object.spec.nodes) <= {{ $ap.maxNodes }}"
+    message: "spec.nodes exceeds the configured node limit"
+  - expression: "!has(object.spec.holdFor) || duration(object.spec.holdFor) <= duration('{{ $ap.maxHoldFor }}')"
+    message: "spec.holdFor exceeds the configured limit"
+  - expression: "!has(object.spec.drain) || !has(object.spec.drain.timeout) || duration(object.spec.drain.timeout) <= duration('{{ $ap.maxDrainTimeout }}')"
+    message: "spec.drain.timeout exceeds the configured limit"
+  - expression: "!has(object.spec.drain) || !has(object.spec.drain.disableEviction) || !object.spec.drain.disableEviction"
+    message: "spec.drain.disableEviction bypasses PodDisruptionBudgets and is forbidden"
+  - expression: >-
+      !has(object.spec.drain) ||
+      (!has(object.spec.drain.force) || !object.spec.drain.force) &&
+      (!has(object.spec.drain.deleteEmptyDirData) || !object.spec.drain.deleteEmptyDirData) ||
+      {{ $unsafeDrain }}
+    message: "force and deleteEmptyDirData require the quiesce.dev/allow-unsafe-drain=true label"
+  validationActions: ["Deny"]
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: {{ include "quiesce.fullname" . }}-run-policy
+  labels:
+    {{- include "quiesce.labels" . | nindent 4 }}
+spec:
+  policyName: {{ include "quiesce.fullname" . }}-run-policy
+  validationActions: ["Deny"]
+{{- end }}

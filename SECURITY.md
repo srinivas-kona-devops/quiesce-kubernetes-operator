@@ -64,8 +64,8 @@ follows this policy and does not access data or systems it does not own.
 | Risk | Mitigation |
 | --- | --- |
 | A user drains nodes they should not control | Kubernetes RBAC on the CRDs is the boundary. Restrict `create`/`update` on `maintenancewindows` and `maintenanceruns` to the platform team. |
-| A malicious run sets a huge node list | Admission policies can cap `spec.nodes` and `spec.timeout`. Use a validating admission policy in production. |
-| PDBs are bypassed | `disableEviction` defaults to `false`; admission policy should forbid `true`. Quiesce uses the Eviction API otherwise. |
+| A malicious run sets a huge node list | The shipped `ValidatingAdmissionPolicy` bundle caps `spec.nodes` (100), run/window timeouts (24h), drain timeout (1h), and hold (2h); `config/policy/` and the Helm chart install it by default on Kubernetes 1.30+. |
+| PDBs are bypassed | `disableEviction` defaults to `false` and the admission policy forbids `true`; `force` / `deleteEmptyDirData` require the `quiesce.dev/allow-unsafe-drain=true` break-glass label. Quiesce uses the Eviction API otherwise. |
 | A run is left holding a node forever | `timeout` is required by default (`1h`) and enforced; the run fails and releases nodes according to `onFailure`. |
 | A controller bug uncordons an administrator's node | Pre-existing cordons are recorded and never auto-uncordoned, including on deletion. |
 | Two runs drain the same node | A node annotation lease is acquired with optimistic concurrency; a conflicting run skips the node. The lease is advisory, not a security control. |
@@ -90,8 +90,10 @@ follows this policy and does not access data or systems it does not own.
   read-only access.
 - Pin the image by digest and verify the release checksum.
 - Enable Kubernetes audit logging for `quiesce.dev` resources and evictions.
-- Add a `ValidatingAdmissionPolicy` that caps node counts, requires a
-  non-empty selector, and forbids `disableEviction: true` if your policy allows.
+- Keep the shipped `ValidatingAdmissionPolicy` bundle enabled (`config/policy/`,
+  or `admissionPolicy.enabled=true` in Helm) and protect the
+  `quiesce.dev/allow-unsafe-drain` label with RBAC if you use the break-glass
+  escape hatch.
 - Protect the metrics endpoint with a NetworkPolicy.
 - Monitor failed runs and window drift (see [docs/operations.md](docs/operations.md)).
 - Keep `onFailure: Uncordon` unless a failed maintenance procedure must leave

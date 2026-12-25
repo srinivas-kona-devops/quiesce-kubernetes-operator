@@ -591,6 +591,27 @@ Safe order:
 CRDs in one step. Do not use it on a cluster with active runs unless you accept
 the risk above.
 
+## Admission policy guardrails
+
+The shipped `ValidatingAdmissionPolicy` bundle (`config/policy/`, enabled by
+default in the Helm chart via `admissionPolicy.enabled=true` on Kubernetes 1.30+)
+enforces operational limits that CRD schema validation alone cannot express:
+
+| Guard | Default limit |
+| --- | --- |
+| `spec.nodes` count | 100 |
+| `schedule.duration` / `spec.timeout` | 24h |
+| `spec.drain.timeout` | 1h |
+| `spec.holdFor` | 2h |
+| `spec.drain.disableEviction` | forbidden (protects PDBs) |
+| `spec.drain.force`, `deleteEmptyDirData` | require label `quiesce.dev/allow-unsafe-drain: "true"` |
+
+Inspect the installed policies with `kubectl get validatingadmissionpolicy,validatingadmissionpolicybinding`.
+Adjust the Helm values under `admissionPolicy` to change the limits, or set
+`admissionPolicy.enabled=false` if your cluster provides equivalent governance.
+Treat the break-glass label as a privileged control: restrict who can set it
+with RBAC or an additional admission policy.
+
 ## Troubleshooting quick reference
 
 | Symptom | Likely cause | First check |
@@ -603,7 +624,7 @@ the risk above.
 | Node skipped / `NodeHeld` | Another run's lease | node annotation, find run by UID |
 | Run stuck `Pending` | Controller not running, finalizer/status issue | controller logs, `status.startTime` |
 | Metrics missing | Scrape target, NetworkPolicy, non-leader replica | `/metrics`, ServiceMonitor |
-| Duplicate runs | Leader-election race, manual creation | labels `window-uid`, `scheduled-at`; delete duplicates |
+| Object denied on create/update | Admission policy guardrail | `kubectl describe mw/mr` or API server error message; see [Admission policy guardrails](#admission-policy-guardrails) |
 
 ## Getting help
 

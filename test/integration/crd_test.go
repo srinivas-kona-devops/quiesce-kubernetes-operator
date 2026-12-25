@@ -8,15 +8,21 @@
 package integration
 
 import (
+	"bytes"
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
 
+	admissionregistrationv1 "k8s.io/api/admissionregistration/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
+	utilyaml "k8s.io/apimachinery/pkg/util/yaml"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/envtest"
@@ -51,6 +57,11 @@ func TestMain(m *testing.M) {
 	k8sClient, err = client.New(cfg, client.Options{Scheme: scheme})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "create client: %v\n", err)
+		_ = testEnv.Stop()
+		os.Exit(1)
+	}
+	if err := installAdmissionPolicies(); err != nil {
+		fmt.Fprintf(os.Stderr, "install admission policies: %v\n", err)
 		_ = testEnv.Stop()
 		os.Exit(1)
 	}
@@ -246,4 +257,54 @@ func TestMaintenanceRunValidation(t *testing.T) {
 			}
 		})
 	}
+}
+
+// installAdmissionPolicies loads the shipped ValidatingAdmissionPolicy bundle
+// into envtest so integration tests exercise the real admission chain.
+func installAdmissionPolicies() error {
+	data, err := os.ReadFile(filepath.Join("..", "..", "config", "policy", "validatingadmissionpolicy.yaml"))
+	if err != nil {
+		return err
+	}
+	dec := utilyaml.NewYAMLOrJSONDecoder(bytes.NewReader(data), 4096)
+	var policies []*admissionregistrationv1.ValidatingAdmissionPolicy
+	var bindings []*admissionregistrationv1.ValidatingAdmissionPolicyBinding
+	for {
+		var obj unstructured.Unstructured
+		if err := dec.Decode(&obj); err != nil {
+			if errors.Is(err, io.EOF) {
+				break
+			}
+			return err
+		}
+		if len(obj.Object) == 0 {
+			continue
+		}
+		switch obj.GetKind() {
+		case "ValidatingAdmissionPolicy":
+			var p admissionregistrationv1.ValidatingAdmissionPolicy
+			if err := runtime.DefaultUnstructuredConverter.FromUnstructured(obj.Object, &p); err != nil {
+				return err
+			}
+			policies = append(policies, &p)
+		case "ValidatingAdmissionPolicyBinding":
+			var b admissionregistrationv1.ValidatingAdmissionPolicyBinding
+			if err := runtime.DefaultUnstructuredConverter.FromUnstructured(obj.Object, &b); err != nil {
+				return err
+			}
+			bindings = append(bindings, &b)
+		}
+	}
+	ctx := context.Background()
+	for _, p := range policies {
+		if err := k8sClient.Create(ctx, p); err != nil {
+			return fmt.Errorf("create policy %q: %w", p.Name, err)
+		}
+	}
+	for _, b := range bindings {
+		if err := k8sClient.Create(ctx, b); err != nil {
+			return fmt.Errorf("create binding %q: %w", b.Name, err)
+		}
+	}
+	return nil
 }

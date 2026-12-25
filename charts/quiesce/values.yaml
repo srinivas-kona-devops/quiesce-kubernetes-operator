@@ -43,6 +43,16 @@ serviceAccount:
 rbac:
   create: true
 
+# Default ValidatingAdmissionPolicy guardrails (Kubernetes 1.30+).
+# Set enabled=false only if you provide equivalent cluster admission policy.
+admissionPolicy:
+  enabled: true
+  maxNodes: 100
+  maxWindowDuration: 24h
+  maxRunTimeout: 24h
+  maxDrainTimeout: 1h
+  maxHoldFor: 2h
+
 podAnnotations: {}
 podLabels: {}
 

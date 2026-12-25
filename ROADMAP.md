@@ -19,8 +19,10 @@ move when someone has time to design, implement, and test them.
 - [ ] Parallel maintenance with an explicit `maxUnavailable` or per-window
   disruption budget. Sequential remains the default.
 - [ ] `kubectl quiesce` plugin: `plan`, `runs`, `explain`, `resume`.
-- [ ] A `ValidatingAdmissionPolicy` bundle and a policy library for node-count
-  caps, schedule allowlists, and forbidding `disableEviction`.
+- [x] A `ValidatingAdmissionPolicy` bundle for node-count/duration caps,
+  break-glass labeling of unsafe drain options, and forbidding
+  `disableEviction` (`config/policy/`, enabled by default in the Helm chart).
+- [ ] Schedule allowlists and a reusable policy library for multi-tenant clusters.
 - [ ] Notification sinks for Slack, Microsoft Teams, and generic webhooks,
   configured with an optional `NotificationPolicy` CRD.
 - [ ] End-to-end tests on kind in CI, including a real PDB that blocks and then
