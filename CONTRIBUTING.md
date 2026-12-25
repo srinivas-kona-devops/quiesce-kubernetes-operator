@@ -33,7 +33,7 @@ No global tool installation is required: code generators, Kustomize, and
 
 ```bash
 git clone https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator.git
-cd quiesce
+cd quiesce-kubernetes-operator
 make help
 ```
 
@@ -89,6 +89,12 @@ download.
 - A maintainer merges with squash-and-merge. The pull request title becomes
   the commit subject; use a conventional prefix (`api:`, `controller:`,
   `docs:`, `chart:`, `ci:`, `test:`).
+
+Open a pull request for maintainer changes as well as external contributions.
+Ask someone other than the author to review the final diff. Record the review
+using GitHub’s **Review changes** control. If a later commit changes behavior,
+ask the reviewer to check the new diff before merging. Automated checks
+supplement human approval.
 
 We aim to triage new issues within five business days. If a pull request goes
 stale, a maintainer may close it with a note; you are welcome to reopen it when

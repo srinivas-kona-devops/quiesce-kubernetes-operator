@@ -31,6 +31,17 @@ allow anonymous downloads. Review package contents before making them public.
 
 Run Verify GHCR in Actions with the version number. It also runs after chart
 publication and checks both Linux architectures and the rendered image.
+Every Wednesday at 06:23 UTC the same read-only check tests the version
+in `charts/quiesce/Chart.yaml` on main. A pull request changing the
+verification workflow runs that check against its chart version too.
+
+If the weekly check fails, compare the chart version with the latest
+[successful release](https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/actions/workflows/release.yml).
+Check both packages for anonymous read access. If a release is still running,
+wait for it to finish and run Verify GHCR again with that version. If a
+published chart points at the wrong image, fix it in a reviewed patch release.
+Keep the original tag intact.
+
 Use Helm 3.18.4 as in CI. Older Helm clients can request an extra user/image
 scope and receive a 403 even for a public chart.
 
