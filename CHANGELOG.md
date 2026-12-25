@@ -10,6 +10,18 @@ All notable changes to this project are documented here. The format follows
 
 - Nothing yet.
 
+## [0.1.1] - 2026-12-25
+
+### Fixed
+
+- Allow the drain helper to read DaemonSet ownership before skipping managed pods.
+- Keep the test controller off the drain target and allow replacement pods on a spare worker.
+
+### Added
+
+- Artifact Hub chart metadata and automated publication of the repository ID.
+- Public GHCR checks for the chart, rendered image tag and both Linux architectures.
+
 ## [0.1.0] - 2026-12-08
 
 The first alpha release. The API may change before `v1.0`; pin a version and
@@ -50,5 +62,6 @@ read the release notes before upgrading.
 - The admission webhook is not included; CEL handles structural validation.
 - The project is not yet a CNCF project.
 
-[Unreleased]: https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/releases/tag/v0.1.1
 [0.1.0]: https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/releases/tag/v0.1.0

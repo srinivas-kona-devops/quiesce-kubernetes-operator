@@ -8,10 +8,13 @@
     <img alt="Kubernetes 1.28+" src="https://img.shields.io/badge/Kubernetes-1.28%2B-326CE5.svg">
     <img alt="Go 1.27+" src="https://img.shields.io/badge/Go-1.27%2B-00ADD8.svg">
     <a href="https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/actions/workflows/ci.yml/badge.svg"></a>
+    <a href="https://artifacthub.io/packages/helm/quiesce/quiesce"><img alt="Artifact Hub" src="https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/quiesce"></a>
+    <a href="https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/pkgs/container/quiesce-kubernetes-operator"><img alt="GHCR image" src="https://img.shields.io/badge/GHCR-controller-24292f?logo=github"></a>
+    <a href="https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/srinivas-kona-devops/quiesce-kubernetes-operator"></a>
   </p>
 </div>
 
-> **Status: alpha (`v0.1.0`).** The API may change before `v1`. Quiesce is an
+> **Status: alpha (`v0.1.1`).** The API may change before `v1`. Quiesce is an
 > independent Apache-2.0 project and is **not** a CNCF project. All artifacts are
 > open source and hosted for free on public GHCR (see
 > [Deploying on EKS, GKE, and AKS](#deploying-on-eks-gke-and-aks)).
@@ -218,7 +221,7 @@ Everything needed for production deployment is **open source and free of cost**:
 
 | Artifact | Free public location |
 | --- | --- |
-| Multi-arch controller image | `ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator:0.1.0` |
+| Multi-arch controller image | `ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator:0.1.1` |
 | OCI Helm chart | `oci://ghcr.io/srinivas-kona-devops/charts/quiesce` |
 | Platform value profiles | `charts/quiesce/values-{eks,gke,aks}.yaml` |
 
@@ -229,7 +232,7 @@ tag. No paid registry, commercial operator, or cloud IAM role is needed.
 
 ```bash
 helm upgrade --install quiesce oci://ghcr.io/srinivas-kona-devops/charts/quiesce \
-  --version 0.1.0 --namespace quiesce-system --create-namespace \
+  --version 0.1.1 --namespace quiesce-system --create-namespace \
   -f charts/quiesce/values-eks.yaml   # or values-gke.yaml / values-aks.yaml
 ```
 

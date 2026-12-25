@@ -7,8 +7,7 @@ Install from the free public OCI registry (published on each release tag):
 
 ```bash
 helm upgrade --install quiesce oci://ghcr.io/srinivas-kona-devops/charts/quiesce \
-  --version 0.1.0 --namespace quiesce-system --create-namespace \
-  -f charts/quiesce/values-eks.yaml   # or values-gke.yaml / values-aks.yaml
+  --version 0.1.1 --namespace quiesce-system --create-namespace
 ```
 
 Or from a local checkout:
@@ -17,16 +16,16 @@ Or from a local checkout:
 helm upgrade --install quiesce charts/quiesce \
   --namespace quiesce-system --create-namespace \
   --set image.repository=ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator \
-  --set image.tag=0.1.0
+  --set image.tag=0.1.1
 ```
 
 Platform profiles (`values-eks.yaml`, `values-gke.yaml`, `values-aks.yaml`) and
-the [EKS/GKE/AKS guide](../../docs/platforms.md) cover free open-source
+the [EKS/GKE/AKS guide](https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/blob/main/docs/platforms.md) cover free open-source
 deployment on managed clouds. The chart requires Kubernetes 1.28+ (1.30+ for
 the admission policy bundle) and installs two cluster-scoped CRDs. Helm
 installs CRDs from `crds/` on install but does not upgrade them; apply the CRDs
 explicitly before upgrading the chart. See the
-[operations guide](../../docs/operations.md) for upgrades, monitoring, and a
+[operations guide](https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/blob/main/docs/operations.md) for upgrades, monitoring, and a
 safe uninstall procedure.
 
 ## Values
