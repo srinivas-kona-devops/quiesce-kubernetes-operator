@@ -33,15 +33,29 @@ Declarative, PodDisruptionBudget-aware maintenance windows for Kubernetes
 nodes. Quiesce schedules a bounded run that cordons, drains, holds, and
 releases nodes one at a time, with an auditable status record.
 
+### Problem statement
+
+> **Kubernetes has safe primitives for node maintenance (`cordon`, `drain`,
+> `Eviction API`, `PodDisruptionBudgets`) but no declarative, durable controller
+> that composes them into a scheduled, bounded, auditable operation.** Platform
+> teams still maintain runbooks or CronJobs calling `kubectl drain`, where a
+> forgotten `uncordon` removes capacity, `--force` destroys bare pods, a stuck
+> PDB loops indefinitely or overruns the change window, a restart strands a
+> cordoned node, and overlapping runs take multiple nodes out at once with no
+> machine-readable audit record.
+>
+> Neighboring projects address adjacent needs without closing this gap:
+> `kubectl drain` is imperative; Kured is a sentinel-triggered reboot daemon;
+> Cluster API manages machine replacement; Argo CD/Flux apply objects but do
+> not execute multi-step drains; medik8s/node-maintenance-operator manages a
+> taint-based `NodeMaintenance` resource without cron windows, a hold phase, or
+> run history. See [cncf-gap-analysis.md](cncf-gap-analysis.md) for the full
+> landscape survey.
+
 ### Project description
 
-Kubernetes has safe primitives for node maintenance (cordon, eviction,
-PodDisruptionBudgets) but no declarative controller that composes them into a
-planned, auditable maintenance operation. Platform teams still write runbooks
-or CronJobs that call `kubectl drain`. Those scripts forget to uncordon nodes,
-fight PDBs, overrun change windows, and leave no machine-readable record.
-
-Quiesce adds a small, focused API:
+Quiesce fills that gap with a small, focused API that turns the runbook into a
+declarative object:
 
 - `MaintenanceWindow` — cron + IANA time zone + duration + node selection +
   drain policy + hold period + failure policy.

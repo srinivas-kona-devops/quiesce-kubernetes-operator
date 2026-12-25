@@ -44,17 +44,40 @@ spec:
 
 Applying that object is the whole workflow.
 
-## Why Quiesce
+## Problem statement
 
-Kubernetes provides the primitives (`cordon`, `drain`, eviction, PDBs), but not a
-durable controller that composes them into a safe scheduled operation.
+> **Kubernetes provides safe primitives (`cordon`, `drain`, `Eviction API`,
+> `PodDisruptionBudgets`) but no declarative, durable controller that composes
+> them into a scheduled, bounded, auditable maintenance operation.** Platform
+> teams still run imperative runbooks or CronJobs calling `kubectl drain`:
+> check the change calendar → pick a node → cordon → drain → wait for the OS
+> team to patch or reboot → uncordon → update the ticket.
+>
+> Every step has a failure mode: a forgotten `uncordon` silently removes
+> capacity; `--force` or `delete-emptydir-data` destroys bare pods or local data;
+> a PDB-blocked eviction loops forever or overruns the change window; a restart
+> loses track of which node was cordoned; overlapping runs drain multiple nodes
+> at once; and nothing produces a reliable audit record.
 
 | Need | Existing tool | What was missing |
 | --- | --- | --- |
 | PDB-aware node drain | `kubectl drain` | Imperative; no schedule, hold, audit trail, or crash recovery. |
 | Scheduled reboots | [Kured](https://github.com/kubereboot/kured) | Reboot agent, not a window/drain orchestrator with run history. |
 | Machine lifecycle | [Cluster API](https://cluster-api.sigs.k8s.io/) | Replaces machines; no app-aware, PDB-bound maintenance windows. |
+| Node maintenance CRs | [medik8s/node-maintenance-operator](https://github.com/medik8s/node-maintenance-operator) | Taint-based maintenance; no cron windows, hold phase, or run history. |
 | GitOps | Argo CD, Flux | Applies objects; does not execute multi-step node maintenance. |
+
+## The fix Quiesce provides
+
+| Problem | Implementation |
+| --- | --- |
+| No declarative schedule or window | `MaintenanceWindow` CRD: cron + IANA time zone + window duration, `suspend`, `historyLimit` |
+| Imperative, unauditable drain | `MaintenanceRun` CRD: one bounded run per occurrence with per-node phases, timestamps, `Ready`/`Completed` conditions, events, metrics, and retained history |
+| PDB bypass and accidental data loss | Conservative `DrainSpec` defaults + `k8s.io/kubectl/pkg/drain` (Eviction API, DaemonSet filtering); `force`, `deleteEmptyDirData`, and `disableEviction` are explicit opt-ins; CEL rejects empty node selectors |
+| Unbounded blast radius and overruns | Sequential one-node-at-a-time state machine, per-drain timeout, and a run deadline bounded by the remaining window time |
+| Restart stranding cordoned nodes | Intent persisted before every disruptive action, finalizer cleanup, and terminal release retries |
+| Overlapping drains / admin cordons | Advisory `quiesce.dev/held-by` node lease and `AlreadyCordoned` protection |
+| No bounded hold / recovery | `holdFor`, `onFailure: Uncordon \| LeaveCordoned`, dry-run plans, and owner-reference garbage collection |
 
 Quiesce deliberately stops at *"this node is empty and will stay empty for N
 minutes"* and composes with Kured, Cluster API, OS patch pipelines, GPU driver
