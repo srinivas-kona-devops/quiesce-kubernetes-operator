@@ -14,7 +14,7 @@
   </p>
 </div>
 
-> **Status: alpha (`v0.1.1`).** The API may change before `v1`. Quiesce is an
+> **Status: alpha (`v0.1.2`).** The API may change before `v1`. Quiesce is an
 > independent Apache-2.0 project and is **not** a CNCF project. All artifacts are
 > open source and hosted for free on public GHCR (see
 > [Deploying on EKS, GKE, and AKS](#deploying-on-eks-gke-and-aks)).
@@ -221,7 +221,7 @@ Everything needed for production deployment is **open source and free of cost**:
 
 | Artifact | Free public location |
 | --- | --- |
-| Multi-arch controller image | `ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator:0.1.1` |
+| Multi-arch controller image | `ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator:0.1.2` |
 | OCI Helm chart | `oci://ghcr.io/srinivas-kona-devops/charts/quiesce` |
 | Platform value profiles | `charts/quiesce/values-{eks,gke,aks}.yaml` |
 
@@ -232,7 +232,7 @@ tag. No paid registry, commercial operator, or cloud IAM role is needed.
 
 ```bash
 helm upgrade --install quiesce oci://ghcr.io/srinivas-kona-devops/charts/quiesce \
-  --version 0.1.1 --namespace quiesce-system --create-namespace \
+  --version 0.1.2 --namespace quiesce-system --create-namespace \
   -f charts/quiesce/values-eks.yaml   # or values-gke.yaml / values-aks.yaml
 ```
 

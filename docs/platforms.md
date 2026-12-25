@@ -23,22 +23,26 @@ standard Kubernetes RBAC to update nodes and create evictions.
 
 ## Install from the free OCI chart
 
+The profiles use the chart appVersion. If you copied a profile from an
+earlier release, remove its old `image.tag` override or update it deliberately.
+Check any `image.digest` override too, since a digest takes precedence.
+
 Published on each `v*` release tag by `.github/workflows/release.yml`.
 
 ```bash
 # Amazon EKS
 helm upgrade --install quiesce oci://ghcr.io/srinivas-kona-devops/charts/quiesce \
-  --version 0.1.1 --namespace quiesce-system --create-namespace \
+  --version 0.1.2 --namespace quiesce-system --create-namespace \
   -f charts/quiesce/values-eks.yaml
 
 # Google GKE
 helm upgrade --install quiesce oci://ghcr.io/srinivas-kona-devops/charts/quiesce \
-  --version 0.1.1 --namespace quiesce-system --create-namespace \
+  --version 0.1.2 --namespace quiesce-system --create-namespace \
   -f charts/quiesce/values-gke.yaml
 
 # Azure AKS
 helm upgrade --install quiesce oci://ghcr.io/srinivas-kona-devops/charts/quiesce \
-  --version 0.1.1 --namespace quiesce-system --create-namespace \
+  --version 0.1.2 --namespace quiesce-system --create-namespace \
   -f charts/quiesce/values-aks.yaml
 ```
 
@@ -112,7 +116,7 @@ is installed:
 
 ```bash
 helm upgrade --install quiesce oci://ghcr.io/srinivas-kona-devops/charts/quiesce \
-  --version 0.1.1 --namespace quiesce-system \
+  --version 0.1.2 --namespace quiesce-system \
   -f charts/quiesce/values-eks.yaml \
   --set metrics.serviceMonitor.enabled=true
 ```

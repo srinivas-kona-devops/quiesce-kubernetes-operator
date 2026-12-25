@@ -7,7 +7,7 @@ Install from the free public OCI registry (published on each release tag):
 
 ```bash
 helm upgrade --install quiesce oci://ghcr.io/srinivas-kona-devops/charts/quiesce \
-  --version 0.1.1 --namespace quiesce-system --create-namespace
+  --version 0.1.2 --namespace quiesce-system --create-namespace
 ```
 
 Or from a local checkout:
@@ -16,7 +16,7 @@ Or from a local checkout:
 helm upgrade --install quiesce charts/quiesce \
   --namespace quiesce-system --create-namespace \
   --set image.repository=ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator \
-  --set image.tag=0.1.1
+  --set image.tag=0.1.2
 ```
 
 Platform profiles (`values-eks.yaml`, `values-gke.yaml`, `values-aks.yaml`) and

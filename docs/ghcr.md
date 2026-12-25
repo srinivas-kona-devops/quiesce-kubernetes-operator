@@ -2,11 +2,11 @@
 
 The [Release workflow](../.github/workflows/release.yml) publishes both packages.
 Use an unused version on a reviewed commit after CI passes. For example, if
-0.1.1 is the next release, run the following from that commit.
+0.1.2 is the next release, run the following from that commit.
 
 ```sh
-git tag -a v0.1.1 -m "Release v0.1.1"
-git push origin refs/tags/v0.1.1
+git tag -a v0.1.2 -m "Release v0.1.2"
+git push origin refs/tags/v0.1.2
 ```
 
 Never move a published tag. The workflow tests the commit, pushes and signs
@@ -35,9 +35,9 @@ Use Helm 3.18.4 as in CI. Older Helm clients can request an extra user/image
 scope and receive a 403 even for a public chart.
 
 ```sh
-helm pull oci://ghcr.io/srinivas-kona-devops/charts/quiesce --version 0.1.0
-helm template quiesce ./quiesce-0.1.0.tgz --kube-version 1.34.0
-docker buildx imagetools inspect ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator:0.1.0
+helm pull oci://ghcr.io/srinivas-kona-devops/charts/quiesce --version 0.1.2
+helm template quiesce ./quiesce-0.1.2.tgz --kube-version 1.34.0
+docker buildx imagetools inspect ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator:0.1.2
 ```
 
 For private mirrors only, use a short-lived GitHub personal access token
