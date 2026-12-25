@@ -40,7 +40,8 @@ vet: ## Run go vet
 
 .PHONY: test
 test: vet ## Run unit tests with race detection
-	go test ./... -race -coverprofile=cover.out -covermode=atomic
+	go test ./... -race -coverpkg=./... -coverprofile=cover.out -covermode=atomic
+	@go tool cover -func=cover.out | tail -1
 
 .PHONY: test-integration
 test-integration: ## Run envtest integration tests (downloads API server assets)

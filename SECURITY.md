@@ -30,7 +30,8 @@ profile. Encrypt sensitive details if possible.
 
 - Acknowledgement within **2 business days**.
 - Triage and severity assessment within **7 business days**.
-- A fix or mitigation plan within **30 days** for high and critical issues.
+- A fix or mitigation plan within **30 days** for high severity issues.
+- Immediate priority for suspected critical issues, with the targets below.
 - Coordinated disclosure within **90 days** of the report, or sooner by
   agreement. We will credit reporters unless they prefer to remain anonymous.
 - A GitHub Security Advisory and a patched release. If the issue is already
@@ -39,6 +40,27 @@ profile. Encrypt sensitive details if possible.
 Please give us a reasonable opportunity to fix the issue before publishing
 details. We will not pursue legal action against good-faith research that
 follows this policy and does not access data or systems it does not own.
+
+## Critical vulnerability response
+
+For a credible report of critical impact, start a private advisory and
+assign a maintainer immediately. Measure elapsed time from the first
+report, including weekends. These are response targets for the volunteer
+team.
+
+- Within 24 hours, acknowledge the report, assess the affected versions
+  and identify a safe workaround or containment step.
+- Aim to ship a tested fix within seven calendar days. Expedite actively
+  exploited issues. If the target is at risk, escalate to all maintainers,
+  document the blocker privately and update the reporter daily until fixed.
+- Add a regression test, review the patch privately and verify the fixed
+  release on a disposable cluster. Coordinate disclosure with the reporter.
+  Publish the affected versions, upgrade instructions and any residual risk.
+
+Record receipt, acknowledgement, mitigation, release and disclosure times
+in UTC in the private advisory. A workaround does not end the time-to-fix
+measurement. After disclosure, link the advisory and patched release in
+the changelog and review any missed target.
 
 ## Threat model
 

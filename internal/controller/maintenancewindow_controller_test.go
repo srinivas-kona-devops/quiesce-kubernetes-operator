@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"reflect"
 	"testing"
 	"time"
 
@@ -412,4 +413,40 @@ func findCondition(conditions []metav1.Condition, conditionType string) *metav1.
 		}
 	}
 	return nil
+}
+
+func TestScheduledRunPreservesPolicyOnRetry(t *testing.T) {
+	at := time.Date(2026, time.January, 4, 2, 0, 0, 0, time.UTC)
+	w := testWindow("weekly")
+	grace := int64(12)
+	w.Spec.Drain = v1alpha1.DrainSpec{
+		GracePeriodSeconds: &grace, Timeout: durationPtr(time.Minute), IgnoreAllDaemonSets: boolPtr(false),
+		Force: true, DeleteEmptyDirData: true, DisableEviction: true,
+	}
+	w.Spec.OnFailure = v1alpha1.OnFailureLeaveCordoned
+	w.Spec.DryRun = true
+	c := fakeClient(t, w)
+	r := newWindowReconciler(t, c, clocktesting.NewFakeClock(at))
+	first, err := r.ensureRun(t.Context(), w, at, []string{"worker"}, 30*time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := v1alpha1.MaintenanceRunSpec{WindowName: w.Name, Nodes: []string{"worker"}, Drain: w.Spec.Drain, HoldFor: w.Spec.HoldFor, Timeout: durationPtr(30 * time.Minute), DryRun: true, OnFailure: v1alpha1.OnFailureLeaveCordoned}
+	// A retry after a policy edit must not turn an existing preview into a real drain.
+	w.Spec.DryRun = false
+	w.Spec.Drain = v1alpha1.DrainSpec{}
+	again, err := r.ensureRun(t.Context(), w, at, []string{"other"}, time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.Name != again.Name || !reflect.DeepEqual(again.Spec, want) {
+		t.Fatalf("retry changed scheduled run: %+v", again)
+	}
+	var runs v1alpha1.MaintenanceRunList
+	if err := c.List(t.Context(), &runs); err != nil {
+		t.Fatal(err)
+	}
+	if len(runs.Items) != 1 {
+		t.Fatalf("got %d runs for one occurrence", len(runs.Items))
+	}
 }
