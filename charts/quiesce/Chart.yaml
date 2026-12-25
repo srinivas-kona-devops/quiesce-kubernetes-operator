@@ -2,8 +2,8 @@ apiVersion: v2
 name: quiesce
 description: Declarative, PDB-aware maintenance windows for Kubernetes nodes
 type: application
-version: 0.1.1
-appVersion: "0.1.1"
+version: 0.1.2
+appVersion: "0.1.2"
 kubeVersion: ">=1.28.0-0"
 home: https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator
 icon: https://raw.githubusercontent.com/srinivas-kona-devops/quiesce-kubernetes-operator/main/docs/logo.svg
@@ -25,6 +25,11 @@ annotations:
   artifacthub.io/license: Apache-2.0
   artifacthub.io/operator: "true"
   artifacthub.io/operatorCapabilities: Basic Install
+  artifacthub.io/changes: |
+    - kind: fixed
+      description: EKS, GKE and AKS profiles now follow the chart appVersion.
+    - kind: added
+      description: The packaged chart includes installation instructions and links to drain recovery examples.
   artifacthub.io/links: |
     - name: source
       url: https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator

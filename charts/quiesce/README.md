@@ -7,7 +7,7 @@ Install from the free public OCI registry (published on each release tag):
 
 ```bash
 helm upgrade --install quiesce oci://ghcr.io/srinivas-kona-devops/charts/quiesce \
-  --version 0.1.1 --namespace quiesce-system --create-namespace
+  --version 0.1.2 --namespace quiesce-system --create-namespace
 ```
 
 Or from a local checkout:
@@ -16,7 +16,7 @@ Or from a local checkout:
 helm upgrade --install quiesce charts/quiesce \
   --namespace quiesce-system --create-namespace \
   --set image.repository=ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator \
-  --set image.tag=0.1.1
+  --set image.tag=0.1.2
 ```
 
 Platform profiles (`values-eks.yaml`, `values-gke.yaml`, `values-aks.yaml`) and
@@ -77,3 +77,18 @@ first.
 ## License
 
 Apache-2.0.
+
+
+## Reading the run history
+
+In this Quiesce 0.1.1 K3s test, `lab-blocked` failed because the application
+budget protected its only replica. Quiesce restored scheduling after the
+timeout. The worker is Ready and has no remaining cordon or lease.
+
+![Run outcomes and worker recovery](https://raw.githubusercontent.com/srinivas-kona-devops/quiesce-kubernetes-operator/86c0beded2c71f0e404c5faeb7387f5bb09bb43d/docs/demo/quiesce-summary.jpg)
+
+We allowed disruption only for the disposable workload before running
+`lab-allowed`. The timestamps show a one-second drain and five-second hold.
+The test allowed downtime.
+
+![Drain and release timestamps](https://raw.githubusercontent.com/srinivas-kona-devops/quiesce-kubernetes-operator/86c0beded2c71f0e404c5faeb7387f5bb09bb43d/docs/demo/quiesce-timing.jpg)

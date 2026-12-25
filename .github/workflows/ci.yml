@@ -121,6 +121,19 @@ jobs:
             --set metrics.serviceMonitor.enabled=true \
             --set image.tag=test > /dev/null
 
+      - name: Verify managed Kubernetes profiles follow the chart appVersion
+        run: |
+          set -euo pipefail
+          dest="$(mktemp -d)"
+          helm package charts/quiesce --app-version 0.0.0-ci --destination "$dest"
+          for profile in eks gke aks; do
+            echo "Checking $profile"
+            helm template quiesce "$dest"/quiesce-*.tgz --kube-version 1.30.0 \
+              -f "charts/quiesce/values-$profile.yaml" |
+              awk '$1 == "image:" {print $2}' | tr -d '"' |
+              grep -Fx 'ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator:0.0.0-ci'
+          done
+
   vulncheck:
     name: Vulnerability scan
     runs-on: ubuntu-latest

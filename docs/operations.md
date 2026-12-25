@@ -28,7 +28,7 @@ host access or privileged containers.
 helm upgrade --install quiesce charts/quiesce \
   --namespace quiesce-system --create-namespace \
   --set image.repository=ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator \
-  --set image.tag=0.1.0
+  --set image.tag=0.1.2
 ```
 
 Useful values:
@@ -51,7 +51,7 @@ Upgrade CRDs explicitly before upgrading the chart (see [Upgrades](#upgrades)).
 ### Kustomize
 
 ```bash
-make deploy IMG=ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator:0.1.0
+make deploy IMG=ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator:0.1.2
 ```
 
 This applies the namespace, CRDs, RBAC, and Deployment from `config/default`.
@@ -524,7 +524,7 @@ cosign verify-blob \
   checksums.txt
 sha256sum -c checksums.txt
 
-cosign verify ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator:0.1.0 \
+cosign verify ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator:0.1.2 \
   --certificate-identity-regexp '^https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/.github/workflows/release.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```

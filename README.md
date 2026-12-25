@@ -15,7 +15,7 @@
   </p>
 </div>
 
-> **Status: alpha (`v0.1.1`).** The API may change before `v1`. Quiesce is an
+> **Status: alpha (`v0.1.2`).** The API may change before `v1`. Quiesce is an
 > independent Apache-2.0 project and is **not** a CNCF project. All artifacts are
 > open source and hosted for free on public GHCR (see
 > [Deploying on EKS, GKE, and AKS](#deploying-on-eks-gke-and-aks)).
@@ -89,6 +89,26 @@ Quiesce deliberately stops at *"this node is empty and will stay empty for N
 minutes"* and composes with Kured, Cluster API, OS patch pipelines, GPU driver
 operators, and GitOps. See [docs/design.md](docs/design.md) and
 [docs/cncf-gap-analysis.md](docs/cncf-gap-analysis.md) for the full rationale.
+
+## What happens when a drain is blocked?
+
+These screenshots show Quiesce 0.1.1 on a three-node KodeKloud K3s cluster.
+The lab used shorter timeouts than the weekly schedule above.
+
+**1. Check the worker after a blocked drain.** The preview changed no nodes.
+In `lab-blocked`, the only web replica had to stay available. Kubernetes
+refused eviction. After 20 seconds Quiesce marked the run as failed and
+restored scheduling. All three nodes were Ready. The target had no cordon
+or remaining Quiesce lease.
+
+![Run history, controller status and recovered worker](https://raw.githubusercontent.com/srinivas-kona-devops/quiesce-kubernetes-operator/86c0beded2c71f0e404c5faeb7387f5bb09bb43d/docs/demo/quiesce-summary.jpg)
+
+**2. Compare the timestamps.** For `lab-allowed`, we explicitly changed
+the disposable workload’s disruption budget to allow eviction. The drain
+took one second. Five seconds later Quiesce released the worker. A replacement
+pod became ready. This single-replica test allowed downtime.
+
+![Blocked eviction timeout and successful drain and release times](https://raw.githubusercontent.com/srinivas-kona-devops/quiesce-kubernetes-operator/86c0beded2c71f0e404c5faeb7387f5bb09bb43d/docs/demo/quiesce-timing.jpg)
 
 ## Features
 
@@ -223,7 +243,7 @@ Everything needed for production deployment is **open source and free of cost**:
 
 | Artifact | Free public location |
 | --- | --- |
-| Multi-arch controller image | `ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator:0.1.1` |
+| Multi-arch controller image | `ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator:0.1.2` |
 | OCI Helm chart | `oci://ghcr.io/srinivas-kona-devops/charts/quiesce` |
 | Platform value profiles | `charts/quiesce/values-{eks,gke,aks}.yaml` |
 
@@ -234,7 +254,7 @@ tag. No paid registry, commercial operator, or cloud IAM role is needed.
 
 ```bash
 helm upgrade --install quiesce oci://ghcr.io/srinivas-kona-devops/charts/quiesce \
-  --version 0.1.1 --namespace quiesce-system --create-namespace \
+  --version 0.1.2 --namespace quiesce-system --create-namespace \
   -f charts/quiesce/values-eks.yaml   # or values-gke.yaml / values-aks.yaml
 ```
 

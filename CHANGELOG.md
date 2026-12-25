@@ -10,6 +10,25 @@ All notable changes to this project are documented here. The format follows
 
 - Nothing yet.
 
+## [0.1.2]
+
+### Fixed
+
+- EKS, GKE and AKS profiles inherit the chart appVersion. Earlier profiles
+  pinned the controller to 0.1.0. Check saved values for stale image overrides.
+- Include the Helm README in the published archive and verify it in CI.
+
+### Added
+
+- A K3s walkthrough of blocked eviction, automatic recovery and successful drain.
+- Weekly anonymous registry checks and vulnerability scans for both Linux architectures.
+- Tests for drain safety, scheduled retries and API defaults, with cross-package coverage.
+- Maintainer guidance for issue triage and critical vulnerability response.
+
+### Security
+
+- Pin the build and runtime images by digest and narrow workflow permissions.
+
 ## [0.1.1] - 2026-12-25
 
 ### Fixed
@@ -62,6 +81,7 @@ read the release notes before upgrading.
 - The admission webhook is not included; CEL handles structural validation.
 - The project is not yet a CNCF project.
 
-[Unreleased]: https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/releases/tag/v0.1.1
 [0.1.0]: https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/releases/tag/v0.1.0

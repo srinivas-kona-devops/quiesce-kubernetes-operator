@@ -2,7 +2,7 @@
 #
 # Install with:
 #   helm upgrade --install quiesce oci://ghcr.io/srinivas-kona-devops/charts/quiesce \
-#     --version 0.1.0 --namespace quiesce-system --create-namespace \
+#     --version 0.1.2 --namespace quiesce-system --create-namespace \
 #     -f charts/quiesce/values-gke.yaml
 #
 # Quiesce uses in-cluster RBAC only: GKE Workload Identity / Google service
@@ -14,7 +14,6 @@ replicaCount: 2
 
 image:
   repository: ghcr.io/srinivas-kona-devops/quiesce-kubernetes-operator
-  tag: "0.1.0"
   pullPolicy: IfNotPresent
 
 leaderElection: true
