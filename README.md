@@ -88,6 +88,26 @@ minutes"* and composes with Kured, Cluster API, OS patch pipelines, GPU driver
 operators, and GitOps. See [docs/design.md](docs/design.md) and
 [docs/cncf-gap-analysis.md](docs/cncf-gap-analysis.md) for the full rationale.
 
+## What happens when a drain is blocked?
+
+These screenshots show Quiesce 0.1.1 on a three-node KodeKloud K3s cluster.
+The lab used shorter timeouts than the weekly schedule above.
+
+**1. Check the worker after a blocked drain.** The preview changed no nodes.
+In `lab-blocked`, the only web replica had to stay available. Kubernetes
+refused eviction. After 20 seconds Quiesce marked the run as failed and
+restored scheduling. All three nodes were Ready. The target had no cordon
+or remaining Quiesce lease.
+
+![Run history, controller status and recovered worker](https://raw.githubusercontent.com/srinivas-kona-devops/quiesce-kubernetes-operator/86c0beded2c71f0e404c5faeb7387f5bb09bb43d/docs/demo/quiesce-summary.jpg)
+
+**2. Compare the timestamps.** For `lab-allowed`, we explicitly changed
+the disposable workload’s disruption budget to allow eviction. The drain
+took one second. Five seconds later Quiesce released the worker. A replacement
+pod became ready. This single-replica test allowed downtime.
+
+![Blocked eviction timeout and successful drain and release times](https://raw.githubusercontent.com/srinivas-kona-devops/quiesce-kubernetes-operator/86c0beded2c71f0e404c5faeb7387f5bb09bb43d/docs/demo/quiesce-timing.jpg)
+
 ## Features
 
 - **Scheduled windows** — standard five-field cron (plus descriptors), IANA time
