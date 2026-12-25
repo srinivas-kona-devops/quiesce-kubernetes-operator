@@ -6,6 +6,9 @@ metadata:
   labels:
     {{- include "quiesce.labels" . | nindent 4 }}
 rules:
+- apiGroups: ["apps"]
+  resources: ["daemonsets"]
+  verbs: ["get"]
 - apiGroups:
   - quiesce.dev
   resources:

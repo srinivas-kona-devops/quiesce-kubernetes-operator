@@ -38,6 +38,12 @@ rules:
   - create
   - patch
 - apiGroups:
+  - apps
+  resources:
+  - daemonsets
+  verbs:
+  - get
+- apiGroups:
   - quiesce.dev
   resources:
   - maintenanceruns
