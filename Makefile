@@ -109,6 +109,26 @@ undeploy: ## Remove the controller from the current cluster
 sample: ## Apply example resources
 	kubectl apply -f config/samples/
 
+##@ End-to-end
+
+E2E_CLUSTER ?= quiesce
+.PHONY: test-e2e
+test-e2e: ## Run kind E2E tests with a real PDB (requires kind and Docker)
+	kind create cluster --name $(E2E_CLUSTER) --config examples/kind-config.yaml
+	@status=0; \
+	docker build -t quiesce:dev . || status=1; \
+	if [ $$status -eq 0 ]; then kind load docker-image quiesce:dev --name $(E2E_CLUSTER) || status=1; fi; \
+	if [ $$status -eq 0 ]; then \
+	  helm upgrade --install quiesce charts/quiesce --namespace quiesce-system --create-namespace \
+	    --set image.repository=quiesce --set image.tag=dev --set replicaCount=1 \
+	    --kube-context kind-$(E2E_CLUSTER) || status=1; \
+	fi; \
+	if [ $$status -eq 0 ]; then \
+	  KUBECONTEXT=kind-$(E2E_CLUSTER) go test -tags=e2e ./test/e2e/... -v -timeout=20m || status=1; \
+	fi; \
+	kind delete cluster --name $(E2E_CLUSTER); \
+	exit $$status
+
 ##@ Images and releases
 
 .PHONY: docker-build

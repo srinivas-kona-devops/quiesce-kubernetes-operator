@@ -25,8 +25,8 @@ move when someone has time to design, implement, and test them.
 - [ ] Schedule allowlists and a reusable policy library for multi-tenant clusters.
 - [ ] Notification sinks for Slack, Microsoft Teams, and generic webhooks,
   configured with an optional `NotificationPolicy` CRD.
-- [ ] End-to-end tests on kind in CI, including a real PDB that blocks and then
-  allows an eviction.
+- [x] End-to-end tests on kind in CI (`test/e2e`), including a real PDB that
+  blocks and then allows an eviction.
 - [ ] Fuzz tests for schedule parsing and the run state machine.
 - [ ] ARM64 and multi-arch release verification.
 

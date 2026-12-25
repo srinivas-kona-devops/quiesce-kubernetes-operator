@@ -259,7 +259,8 @@ for alert rules and runbooks.
 make help              # all targets
 make verify            # fmt-check, vet, unit tests (-race), build
 make test              # unit tests with race detector and coverage
-make test-integration  # envtest: real API server + CRDs + CEL validation
+make test-integration  # envtest: real API server + CRDs + CEL + admission policies
+make test-e2e          # kind E2E with a real PDB blocking then allowing a drain
 make manifests         # regenerate DeepCopy, CRDs, RBAC, Helm CRDs
 make lint              # golangci-lint (if installed)
 make helm-lint         # helm lint charts/quiesce
