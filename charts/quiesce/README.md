@@ -28,6 +28,11 @@ explicitly before upgrading the chart. See the
 [operations guide](https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/blob/main/docs/operations.md) for upgrades, monitoring, and a
 safe uninstall procedure.
 
+## Test results
+
+[See the K3s walkthrough](https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/blob/main/docs/demo/README.md)
+for the dry run, a blocked eviction and automatic restoration of scheduling.
+
 ## Values
 
 | Value | Default | Description |
