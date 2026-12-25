@@ -45,3 +45,8 @@ annotations:
       name: maintenanceruns.quiesce.dev
       displayName: Maintenance Run
       description: Execute a single maintenance operation and track each node through recovery.
+  artifacthub.io/screenshots: |
+    - title: Dry run, blocked eviction and successful drain on K3s
+      url: https://raw.githubusercontent.com/srinivas-kona-devops/quiesce-kubernetes-operator/main/docs/demo/quiesce-summary.jpg
+    - title: Drain timeout and automatic release timestamps
+      url: https://raw.githubusercontent.com/srinivas-kona-devops/quiesce-kubernetes-operator/main/docs/demo/quiesce-timing.jpg

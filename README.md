@@ -47,7 +47,8 @@ spec:
   onFailure: Uncordon
 ```
 
-Applying that object is the whole workflow.
+[See the before-and-after diagram and live K3s results](docs/demo/README.md)
+for a blocked eviction and a successful drain.
 
 ## Problem statement
 

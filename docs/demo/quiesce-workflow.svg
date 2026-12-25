@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="660" viewBox="0 0 1140 660" role="img" aria-labelledby="title desc">
+<title id="title">Kubernetes node maintenance before and after Quiesce</title>
+<desc id="desc">A manual runbook requires an operator to restore scheduling. Quiesce records both the blocked and successful paths and releases its cordon automatically.</desc>
+<rect x="0" y="0" width="1140" height="660" rx="0" fill="#f4f7fa"/>
+<text x="42" y="44" font-family="Arial, sans-serif" font-size="15" fill="#00685d" font-weight="700">QUIESCE     /     KUBERNETES NODE MAINTENANCE</text>
+<text x="42" y="91" font-family="Arial, sans-serif" font-size="38" fill="#10263c" font-weight="700">Who restores scheduling after a drain?</text>
+<text x="42" y="142" font-family="Arial, sans-serif" font-size="20" fill="#476077" font-weight="700">BEFORE     /     Manual runbook</text>
+<rect x="42" y="163" width="224" height="88" rx="12" fill="#fff"/>
+<text x="58" y="197" font-family="Arial, sans-serif" font-size="20" fill="#10263c" font-weight="700">Select a worker</text>
+<text x="58" y="226" font-family="Arial, sans-serif" font-size="17" fill="#476077" font-weight="400">Check workloads</text>
+<rect x="301" y="163" width="220" height="88" rx="12" fill="#fff"/>
+<text x="317" y="197" font-family="Arial, sans-serif" font-size="20" fill="#10263c" font-weight="700">Cordon the node</text>
+<text x="317" y="226" font-family="Arial, sans-serif" font-size="17" fill="#476077" font-weight="400">Stop new placement</text>
+<rect x="556" y="163" width="225" height="88" rx="12" fill="#fff"/>
+<text x="572" y="197" font-family="Arial, sans-serif" font-size="20" fill="#10263c" font-weight="700">Request eviction</text>
+<text x="572" y="226" font-family="Arial, sans-serif" font-size="17" fill="#476077" font-weight="400">Check the budget</text>
+<rect x="816" y="163" width="282" height="88" rx="12" fill="#fff"/>
+<text x="832" y="197" font-family="Arial, sans-serif" font-size="20" fill="#10263c" font-weight="700">Operator uncordons</text>
+<text x="832" y="226" font-family="Arial, sans-serif" font-size="17" fill="#476077" font-weight="400">Even after a failed drain</text>
+<path d="M266 207 H282 V207 H293" fill="none" stroke="#476077" stroke-width="2.5"/>
+<path d="M301 207 l-10 -6v12z" fill="#476077"/>
+<path d="M521 207 H537 V207 H548" fill="none" stroke="#476077" stroke-width="2.5"/>
+<path d="M556 207 l-10 -6v12z" fill="#476077"/>
+<path d="M781 207 H797 V207 H808" fill="none" stroke="#476077" stroke-width="2.5"/>
+<path d="M816 207 l-10 -6v12z" fill="#476077"/>
+<text x="42" y="304" font-family="Arial, sans-serif" font-size="20" fill="#00685d" font-weight="700">AFTER     /     Quiesce 0.1.1 on K3s</text>
+<text x="42" y="334" font-family="Arial, sans-serif" font-size="18" fill="#476077" font-weight="400">Two separate runs on cluster1-node02 with one test replica and automatic recovery enabled.</text>
+<rect x="42" y="426" width="227" height="88" rx="12" fill="#e1edfb"/>
+<text x="58" y="460" font-family="Arial, sans-serif" font-size="20" fill="#165486" font-weight="700">MaintenanceRun</text>
+<text x="58" y="489" font-family="Arial, sans-serif" font-size="17" fill="#476077" font-weight="400">Target one worker</text>
+<rect x="304" y="426" width="184" height="88" rx="12" fill="#e1edfb"/>
+<text x="320" y="460" font-family="Arial, sans-serif" font-size="20" fill="#165486" font-weight="700">Cordon</text>
+<text x="320" y="489" font-family="Arial, sans-serif" font-size="17" fill="#476077" font-weight="400">Record intent</text>
+<path d="M269 470 H285 V470 H296" fill="none" stroke="#476077" stroke-width="2.5"/>
+<path d="M304 470 l-10 -6v12z" fill="#476077"/>
+<rect x="536" y="360" width="296" height="88" rx="12" fill="#fcebd5"/>
+<text x="552" y="394" font-family="Arial, sans-serif" font-size="20" fill="#985006" font-weight="700">Blocked by budget</text>
+<text x="552" y="423" font-family="Arial, sans-serif" font-size="17" fill="#476077" font-weight="400">1 required  ·  20 s timeout</text>
+<rect x="536" y="492" width="296" height="88" rx="12" fill="#d9f2eb"/>
+<text x="552" y="526" font-family="Arial, sans-serif" font-size="20" fill="#00685d" font-weight="700">Eviction permitted</text>
+<text x="552" y="555" font-family="Arial, sans-serif" font-size="17" fill="#476077" font-weight="400">0 required  ·  5 s hold</text>
+<path d="M488 470 H504 V404 H528" fill="none" stroke="#985006" stroke-width="2.5"/>
+<path d="M536 404 l-10 -6v12z" fill="#985006"/>
+<path d="M488 470 H504 V536 H528" fill="none" stroke="#00685d" stroke-width="2.5"/>
+<path d="M536 536 l-10 -6v12z" fill="#00685d"/>
+<path d="M832 404 H848 V470 H867" fill="none" stroke="#985006" stroke-width="2.5"/>
+<path d="M875 470 l-10 -6v12z" fill="#985006"/>
+<path d="M832 536 H848 V470 H867" fill="none" stroke="#00685d" stroke-width="2.5"/>
+<path d="M875 470 l-10 -6v12z" fill="#00685d"/>
+<rect x="875" y="421" width="223" height="98" rx="12" fill="#10263c"/>
+<text x="891" y="460" font-family="Arial, sans-serif" font-size="22" fill="#fff" font-weight="700">Uncordon</text>
+<text x="891" y="490" font-family="Arial, sans-serif" font-size="17" fill="#c2e9ed" font-weight="400">Release node lease</text>
+<text x="42" y="625" font-family="Arial, sans-serif" font-size="18" fill="#10263c" font-weight="400">The blocked run preserved the original pod. The allowed run replaced it. Both paths left the worker schedulable.</text>
+</svg>

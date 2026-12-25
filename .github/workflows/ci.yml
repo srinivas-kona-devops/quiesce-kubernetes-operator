@@ -105,6 +105,13 @@ jobs:
           version: v3.18.4
       - name: Lint
         run: helm lint charts/quiesce
+      - name: Verify the published chart includes its instructions
+        run: |
+          set -euo pipefail
+          dest="$(mktemp -d)"
+          helm package charts/quiesce --destination "$dest"
+          tar -xOf "$dest"/quiesce-*.tgz quiesce/README.md | cmp - charts/quiesce/README.md
+          helm template quiesce "$dest"/quiesce-*.tgz --kube-version 1.30.0 > /dev/null
       - name: Render default values
         run: helm template quiesce charts/quiesce --namespace quiesce-system > /dev/null
       - name: Render ServiceMonitor and single replica
