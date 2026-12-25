@@ -132,7 +132,7 @@ metadata:
 		return out == "1", nil
 	})
 
-	node := strings.TrimSpace(kubectl(t, "get", "nodes", "-l", "node-role.kubernetes.io/worker", "-o", "jsonpath={.items[0].metadata.name}"))
+	node := strings.TrimSpace(kubectl(t, "get", "nodes", "-l", "quiesce-test-role=target", "-o", "jsonpath={.items[0].metadata.name}"))
 	if node == "" {
 		t.Fatal("no worker node found in kind cluster")
 	}
@@ -214,6 +214,14 @@ spec:
 	if _, held := n.Metadata.Annotations["quiesce.dev/held-by"]; held {
 		t.Fatal("node lease was not released after failed run")
 	}
+
+	// Replacements need another eligible node while the target is cordoned.
+	// Otherwise the first eviction consumes the entire disruption budget.
+	spare := kubectl(t, "get", "nodes", "-l", "quiesce-test-role=replacement", "-o", "jsonpath={.items[0].metadata.name}")
+	kubectl(t, "label", "node", spare, targetLabel+"=true", "--overwrite")
+	t.Cleanup(func() {
+		_ = exec.Command("kubectl", "--context", kubectlContext(), "label", "node", spare, targetLabel+"-").Run()
+	})
 
 	// Relax the PDB to allow one eviction, then confirm a run succeeds.
 	kubectlInput(t, fmt.Sprintf(`apiVersion: policy/v1

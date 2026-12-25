@@ -120,11 +120,16 @@ test-e2e: ## Run kind E2E tests with a real PDB (requires kind and Docker)
 	if [ $$status -eq 0 ]; then kind load docker-image quiesce:dev --name $(E2E_CLUSTER) || status=1; fi; \
 	if [ $$status -eq 0 ]; then \
 	  helm upgrade --install quiesce charts/quiesce --namespace quiesce-system --create-namespace \
-	    --set image.repository=quiesce --set image.tag=dev --set replicaCount=1 \
+	    --set image.repository=quiesce --set image.tag=dev --set replicaCount=1 --set nodeSelector.quiesce-test-role=controller \
 	    --kube-context kind-$(E2E_CLUSTER) || status=1; \
 	fi; \
 	if [ $$status -eq 0 ]; then \
 	  KUBECONTEXT=kind-$(E2E_CLUSTER) go test -tags=e2e ./test/e2e/... -v -timeout=20m || status=1; \
+	fi; \
+	if [ $$status -ne 0 ]; then \
+	  for args in 'get nodes' 'get pods -A -o wide' 'get maintenanceruns -o yaml' 'logs -n quiesce-system deployment/quiesce --tail=30'; do \
+	    kubectl --context kind-$(E2E_CLUSTER) $$args 2>&1 | tail -60 | tee -a "$${GITHUB_STEP_SUMMARY:-/dev/null}" || true; \
+	  done; \
 	fi; \
 	kind delete cluster --name $(E2E_CLUSTER); \
 	exit $$status

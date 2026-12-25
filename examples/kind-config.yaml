@@ -4,5 +4,11 @@ name: quiesce
 nodes:
 - role: control-plane
 - role: worker
+  labels:
+    quiesce-test-role: target
 - role: worker
+  labels:
+    quiesce-test-role: replacement
 - role: worker
+  labels:
+    quiesce-test-role: controller
