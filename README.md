@@ -8,6 +8,7 @@
     <img alt="Kubernetes 1.28+" src="https://img.shields.io/badge/Kubernetes-1.28%2B-326CE5.svg">
     <img alt="Go 1.27+" src="https://img.shields.io/badge/Go-1.27%2B-00ADD8.svg">
     <a href="https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/actions/workflows/ci.yml/badge.svg"></a>
+    <a href="https://www.bestpractices.dev/en/projects/18692"><img alt="OpenSSF Best Practices assessment" src="https://www.bestpractices.dev/projects/18692/badge"></a>
     <a href="https://artifacthub.io/packages/helm/quiesce/quiesce"><img alt="Artifact Hub" src="https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/quiesce"></a>
     <a href="https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/pkgs/container/quiesce-kubernetes-operator"><img alt="GHCR image" src="https://img.shields.io/badge/GHCR-controller-24292f?logo=github"></a>
     <a href="https://github.com/srinivas-kona-devops/quiesce-kubernetes-operator/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/srinivas-kona-devops/quiesce-kubernetes-operator"></a>
